@@ -32,7 +32,6 @@ function doPost(e) {
       const stateSheet = getOrCreateSheet(ss, SHEET_STATE);
       const existingRaw = stateSheet.getRange("A2").getValue();
 
-      // Cegah data lama menimpa data yang lebih baru jika terjadi multi-perangkat
       if (existingRaw) {
         try {
           const existingObj = JSON.parse(existingRaw);
@@ -48,7 +47,6 @@ function doPost(e) {
         } catch (parseErr) {}
       }
 
-      // 1. Simpan snapshot JSON penuh
       stateSheet.getRange("A1:C1").setValues([["Payload_JSON", "Last_Updated", "Last_Action"]]);
       stateSheet.getRange("A2:C2").setValues([[
         JSON.stringify(body.payload),
@@ -56,7 +54,6 @@ function doPost(e) {
         body.payload._lastAction || "Auto-Sync"
       ]]);
 
-      // 2. Catat riwayat sinkronisasi tindakan
       const auditSheet = getOrCreateSheet(ss, SHEET_AUDIT);
       if (auditSheet.getLastRow() === 0) {
         auditSheet.appendRow(["Waktu_Server", "Tindakan", "Timestamp_Client"]);
@@ -67,7 +64,6 @@ function doPost(e) {
         body.payload._lastModified || ""
       ]);
 
-      // 3. Ekspor ringkasan transaksi ke tabel Google Sheets yang mudah dibaca manusia
       const txSheet = getOrCreateSheet(ss, SHEET_LOGS);
       txSheet.clear();
       txSheet.appendRow(["ID", "Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal"]);

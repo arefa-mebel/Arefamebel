@@ -1,8 +1,8 @@
 /**
- * SERVICE WORKER PWA — AREFA MEBEL (OFFLINE-FIRST)
+ * SERVICE WORKER PWA — AREFA MEBEL (OFFLINE-FIRST v3)
  * Menyimpan seluruh aset aplikasi agar dapat dibuka dan digunakan 100% tanpa internet.
  */
-const CACHE_NAME = "arefa-mebel-pwa-v2";
+const CACHE_NAME = "arefa-mebel-pwa-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -35,7 +35,6 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Jangan cache request API Google Apps Script atau API Live Score agar selalu real-time saat online
   if (
     url.hostname.includes("script.google.com") ||
     url.hostname.includes("script.googleusercontent.com") ||
@@ -49,13 +48,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Untuk config.js gunakan Network-First agar pembaruan URL/API langsung terbaca saat online
-  if (url.pathname.endsWith("config.js")) {
+  if (
+    req.mode === "navigate" ||
+    url.pathname.endsWith("index.html") ||
+    url.pathname.endsWith("config.js") ||
+    url.pathname.endsWith("/")
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req))
@@ -63,7 +68,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Untuk aset aplikasi & CDN (Tailwind, LocalForage, Fonts): Cache-First + Background Update
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

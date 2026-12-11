@@ -2,212 +2,606 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#92400e" />
-  <title>Arefa Mebel — Sistem Usaha & Toko Online</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Manajemen Stok, Pesanan & Keuangan</title>
+  <meta name="theme-color" content="#d97706" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#fffbeb',
-              100: '#fef3c7',
-              200: '#fde68a',
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309',
-              800: '#92400e',
-              900: '#78350f',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    :root {
-      --app-bg: #f6f5f2;
-      --app-bg-image: none;
-      --card-bg: rgba(255, 255, 255, 0.94);
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: var(--app-bg);
-      background-image: var(--app-bg-image);
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      color: #1c1917;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .glass-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(231, 229, 228, 0.85);
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    /* Force Mobile Mode Preview on Desktop */
-    body.force-mobile-mode #app-shell {
-      max-width: 430px;
-      margin: 0 auto;
-      min-height: 100vh;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      border-left: 1px solid #e7e5e4;
-      border-right: 1px solid #e7e5e4;
-      background: var(--app-bg);
-    }
-    body.force-mobile-mode #desktop-sidebar {
-      display: none !important;
-    }
-    body.force-mobile-mode #mobile-bottom-nav {
-      display: flex !important;
-      max-width: 430px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-    body.force-mobile-mode #main-content-area {
-      margin-left: 0 !important;
-      padding-bottom: 5.5rem !important;
-    }
-    /* Force Desktop Mode on Small Screens */
-    body.force-desktop-mode {
-      min-width: 1120px;
-      overflow-x: auto;
-    }
-    body.force-desktop-mode #desktop-sidebar {
-      display: flex !important;
-    }
-    body.force-desktop-mode #mobile-bottom-nav {
-      display: none !important;
-    }
-    body.force-desktop-mode #main-content-area {
-      margin-left: 16rem !important;
-      padding-bottom: 2rem !important;
-    }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
-    /* Print Styles */
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-active { background-color: #0f172a; color: #ffffff; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 12mm;
-        z-index: 99999;
-      }
-      .no-print { display: none !important; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 16px; }
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-amber-950">
-  <div id="app-shell" class="min-h-screen flex flex-col">
-    <!-- TOP HEADER -->
-    <header class="sticky top-0 z-40 glass-card border-b border-stone-200/80 px-3 sm:px-6 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-        <!-- Brand Identity -->
-        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="App.navigate('shop')">
-          <div id="header-logo-wrap" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-700 to-amber-900 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0 overflow-hidden">
-            AM
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Hidden Print Container -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HALAMAN DEPAN (LANDING PAGE - LOGIN HANYA DI BAWAH)    -->
+  <!-- ========================================================= -->
+  <div id="landing-page" class="min-h-screen flex flex-col justify-between">
+    <!-- Top Navbar: TANPA TOMBOL/TULISAN LOGIN -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            <i class="fa-solid fa-couch"></i>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 id="header-biz-name" class="font-extrabold text-stone-900 text-base sm:text-lg truncate tracking-tight">Arefa Mebel</h1>
-              <span id="net-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
-              </span>
-            </div>
-            <p id="header-biz-sub" class="text-[11px] text-stone-500 truncate">Mebel Berkualitas &amp; Kayu Galam</p>
+          <div>
+            <h1 id="brand-name-header" class="font-bold text-slate-900 text-lg leading-tight">Arefa Mebel</h1>
+            <p id="brand-tagline-header" class="text-xs text-slate-500">Produksi Custom &amp; Penjualan Perlengkapan Rumah</p>
           </div>
         </div>
-
-        <!-- Quick Public Nav + Mode Switch + Compact Login Portal -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button onclick="App.navigate('shop')" data-nav="shop" class="top-nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
-            Toko
-          </button>
-          <button onclick="App.navigate('livescore')" data-nav="livescore" class="top-nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100 transition flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Live Score
-          </button>
-          <button onclick="App.openCartModal()" class="relative p-2 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="Keranjang Pesanan">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-            <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
-          </button>
-
-          <!-- Viewport Mode Toggle -->
-          <button id="viewport-toggle-btn" onclick="App.cycleViewportMode()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-[11px] font-semibold text-stone-600 hover:bg-stone-50" title="Ganti Tampilan Desktop / HP">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-            <span id="viewport-mode-label">Auto</span>
-          </button>
-
-          <!-- Compact Login Portal Pill -->
-          <div id="header-auth-area"></div>
-        </div>
+        <a href="#footer-kontak" class="text-sm font-medium text-slate-600 hover:text-amber-600 transition">
+          Hubungi Kami
+        </a>
       </div>
     </header>
 
-    <!-- BODY LAYOUT -->
-    <div class="flex-1 flex relative">
-      <!-- DESKTOP SIDEBAR (Visible when logged in on Desktop) -->
-      <aside id="desktop-sidebar" class="hidden lg:flex flex-col w-64 fixed top-[57px] bottom-0 left-0 glass-card border-r border-stone-200/80 z-30 overflow-y-auto">
-        <div id="sidebar-profile-card" class="p-3 border-b border-stone-200/70"></div>
-        <nav id="desktop-nav-list" class="flex-1 p-2.5 space-y-1"></nav>
-        <div class="p-3 border-t border-stone-200/70 flex items-center justify-between text-[11px] text-stone-500">
-          <button onclick="App.syncNow(true)" class="inline-flex items-center gap-1 text-amber-800 font-semibold hover:underline">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            Sinkron Cloud
-          </button>
-          <span id="sync-queue-badge" class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">Tersinkron</span>
+    <!-- Hero / Profil Singkat Usaha -->
+    <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full">
+      <div class="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm mb-10">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold mb-4">
+          Katalog &amp; Sistem Informasi Terpadu
+        </span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 leading-tight">
+          Solusi Furnitur Custom Berkualitas &amp; Pencatatan Usaha Transparan
+        </h2>
+        <p class="text-slate-600 max-w-2xl text-base md:text-lg mb-8">
+          Melayani pembuatan lemari, meja, kursi, kitchen set, serta penyediaan furnitur dan kayu siap pakai dengan perhitungan biaya produksi dan pengerjaan yang rapi.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="text-amber-600 text-xl mb-2"><i class="fa-solid fa-hammer"></i></div>
+            <h3 class="font-bold text-slate-900 text-sm">Pesanan Custom &amp; Ready Stock</h3>
+            <p class="text-xs text-slate-500 mt-1">Pengerjaan presisi oleh tukang berpengalaman sesuai ukuran dan model pesanan.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="text-emerald-600 text-xl mb-2"><i class="fa-solid fa-chart-line"></i></div>
+            <h3 class="font-bold text-slate-900 text-sm">Kontrol Stok &amp; Margin Otomatis</h3>
+            <p class="text-xs text-slate-500 mt-1">Pemantauan stok barang masuk, penjualan, ongkos tukang, dan keuntungan per kategori.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="text-blue-600 text-xl mb-2"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3 class="font-bold text-slate-900 text-sm">Akses Terpisah &amp; Aman</h3>
+            <p class="text-xs text-slate-500 mt-1">Pemisahan akses antara pengaturan konfigurasi pusat dan pencatatan harian accounting.</p>
+          </div>
         </div>
-      </aside>
+      </div>
 
-      <!-- MAIN CONTENT AREA -->
-      <main id="main-content-area" class="flex-1 w-full px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8 transition-all">
-        <div id="view-container" class="max-w-6xl mx-auto"></div>
-      </main>
-    </div>
+      <!-- Katalog Produk Publik Ringkas (Tanpa Login) -->
+      <div class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm mb-12">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Katalog Produk &amp; Ketersediaan Stok</h3>
+            <p class="text-xs text-slate-500">Hubungi kami via WhatsApp untuk pemesanan custom maupun ready stock</p>
+          </div>
+          <span id="public-sync-indicator" class="text-[11px] font-semibold text-slate-400"></span>
+        </div>
+        <div id="public-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION (Visible on Mobile) -->
-    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-stone-200 px-2 py-1.5 flex items-center justify-around">
-    </nav>
+      <!-- PORTAL LOGIN TUNGGAL DI BAGIAN BAWAH HALAMAN -->
+      <section id="portal-login" class="max-w-md mx-auto bg-white rounded-3xl p-7 border border-slate-200 shadow-md">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-3">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Portal Login Sistem</h3>
+          <p class="text-xs text-slate-500 mt-1">Pilih peran akses untuk masuk ke dashboard operasional</p>
+        </div>
+
+        <form onsubmit="App.handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Masuk Sebagai</label>
+            <select id="login-role" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="owner">Owner / Admin (Akses Penuh + Konfigurasi)</option>
+              <option value="accounting">Staf Accounting (Input Beli &amp; Jual Harian)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">PIN / Kata Sandi</label>
+            <input id="login-pin" type="password" placeholder="Masukkan PIN / Kata Sandi" required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <p class="text-[11px] text-slate-400 mt-1">PIN standar awal: <span class="font-semibold text-slate-600">1234</span></p>
+          </div>
+          <button type="submit"
+            class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition shadow-sm">
+            Masuk ke Aplikasi <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- FOOTER PROFESIONAL: ALAMAT & MEDIA SOSIAL LENGKAP -->
+    <footer id="footer-kontak" class="bg-slate-900 text-slate-300 mt-12">
+      <div class="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h4 id="brand-name-footer" class="text-white font-bold text-lg mb-2">Arefa Mebel</h4>
+          <p class="text-sm text-slate-400 leading-relaxed flex items-start gap-2.5">
+            <i class="fa-solid fa-location-dot text-amber-500 mt-1"></i>
+            <span id="brand-address-footer">Jl. Raya Utama No. 45, Kec. Pringgarata, Kab. Lombok Tengah, Nusa Tenggara Barat 83567</span>
+          </p>
+        </div>
+
+        <div class="md:text-right">
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-3">Kontak &amp; Media Sosial Resmi</h4>
+          <div class="flex flex-wrap md:justify-end gap-2.5">
+            <a id="link-wa" href="https://wa.me/6281234567890" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600 hover:text-white text-xs font-semibold transition">
+              <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+            </a>
+            <a id="link-ig" href="https://instagram.com" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pink-600/20 text-pink-400 hover:bg-pink-600 hover:text-white text-xs font-semibold transition">
+              <i class="fa-brands fa-instagram text-base"></i> Instagram
+            </a>
+            <a id="link-fb" href="https://facebook.com" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white text-xs font-semibold transition">
+              <i class="fa-brands fa-facebook text-base"></i> Facebook
+            </a>
+            <a id="link-email" href="mailto:admin@arefamebel.id"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-600/20 text-amber-400 hover:bg-amber-600 hover:text-white text-xs font-semibold transition">
+              <i class="fa-solid fa-envelope text-base"></i> Email
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        &copy; 2026 <span id="brand-name-copy">Arefa Mebel</span>. Seluruh Hak Cipta Dilindungi.
+      </div>
+    </footer>
   </div>
 
-  <!-- MODAL CONTAINER -->
-  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-stone-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150"></div>
+  <!-- ========================================================= -->
+  <!-- 2. DASHBOARD UTAMA APLIKASI (SETELAH LOGIN)               -->
+  <!-- ========================================================= -->
+  <div id="app-dashboard" class="hidden min-h-screen flex flex-col">
+    <!-- App Top Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="active-role-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Owner / Admin
+            </span>
+            <span id="net-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
+            </span>
+          </div>
+          <h1 class="font-bold text-slate-900 text-base mt-0.5">Manajemen Stok &amp; Keuntungan</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="App.syncNow(true)" title="Sinkronisasi Cloud Google Sheets"
+            class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+            <i class="fa-solid fa-rotate mr-1"></i> <span class="hidden sm:inline">Sync</span>
+          </button>
+          <button onclick="App.handleLogout()"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 text-xs font-bold transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab User-Friendly -->
+      <div class="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+        <button id="nav-dashboard" onclick="App.switchTab('dashboard')" class="tab-btn tab-active px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+          <i class="fa-solid fa-chart-pie mr-1.5"></i> Dashboard Keuntungan
+        </button>
+        <button id="nav-accounting" onclick="App.switchTab('accounting')" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+          <i class="fa-solid fa-receipt mr-1.5"></i> Accounting (Beli &amp; Laku)
+        </button>
+        <button id="nav-config" onclick="App.switchTab('config')" class="tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">
+          <i class="fa-solid fa-sliders mr-1.5"></i> Konfigurasi Master
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+
+      <!-- ===================================================== -->
+      <!-- TAB 1: DASHBOARD KEUNTUNGAN PER KATEGORI              -->
+      <!-- ===================================================== -->
+      <section id="tab-dashboard" class="space-y-6">
+        <!-- Ringkasan Keuangan Utama -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">DP / Modal Awal</p>
+            <p id="stat-modal-awal" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1 tabular-nums">Rp 0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Total Penjualan (Omzet)</p>
+            <p id="stat-omzet" class="text-lg md:text-xl font-extrabold text-blue-600 mt-1 tabular-nums">Rp 0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Total HPP + Ongkos Tukang</p>
+            <p id="stat-biaya" class="text-lg md:text-xl font-extrabold text-amber-600 mt-1 tabular-nums">Rp 0</p>
+            <p id="stat-gaji-bulanan-note" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="bg-emerald-600 text-white p-4 rounded-2xl shadow-sm">
+            <p class="text-xs text-emerald-100 font-medium">Keuntungan Bersih</p>
+            <p id="stat-profit" class="text-lg md:text-xl font-extrabold mt-1 tabular-nums">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Keuntungan per Kategori Produk -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Keuntungan Berdasarkan Kategori Produk / Barang</h2>
+              <p class="text-xs text-slate-500">Otomatis dihitung dari selisih harga jual, harga beli (HPP), dan ongkos tukang tiap item</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Kategori Barang</th>
+                  <th class="py-3 px-4 font-bold text-center">Terjual</th>
+                  <th class="py-3 px-4 font-bold text-right">Total Omzet</th>
+                  <th class="py-3 px-4 font-bold text-right">Modal Barang (HPP)</th>
+                  <th class="py-3 px-4 font-bold text-right">Ongkos Tukang</th>
+                  <th class="py-3 px-4 font-bold text-right text-emerald-700">Keuntungan</th>
+                </tr>
+              </thead>
+              <tbody id="category-profit-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ringkasan Stok Tersedia -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Posisi Stok Barang Saat Ini</h2>
+              <p class="text-xs text-slate-500">Stok berwarna merah menandakan stok menipis (&le; 2 unit)</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Nama Barang</th>
+                  <th class="py-3 px-4 font-bold">Kategori</th>
+                  <th class="py-3 px-4 font-bold text-center">Sisa Stok</th>
+                  <th class="py-3 px-4 font-bold text-right">Harga Beli (HPP)</th>
+                  <th class="py-3 px-4 font-bold text-right">Harga Jual</th>
+                </tr>
+              </thead>
+              <tbody id="stock-summary-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 2: ACCOUNTING HARIAN (SIMPEL: BELI & LAKU)        -->
+      <!-- ===================================================== -->
+      <section id="tab-accounting" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Form 1: Catat Barang Laku / Pesanan -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-cart-shopping"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-slate-900 text-sm">Catat Barang Laku / Pesanan</h2>
+                <p class="text-[11px] text-slate-500">Pilih barang, jumlah laku, dan skema ongkos tukang</p>
+              </div>
+            </div>
+
+            <form onsubmit="App.recordSale(event)" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Pilih Barang / Item Pesanan</label>
+                <select id="sale-product-id" onchange="App.syncSaleDefaultLabor()" required
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white"></select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Jumlah Laku (Unit)</label>
+                  <input id="sale-qty" type="number" min="1" value="1" oninput="App.updateSalePreview()" required
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">DP Pembeli (Opsional)</label>
+                  <input id="sale-dp" type="number" min="0" value="0"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nama Pembeli / Catatan Pesanan (Opsional)</label>
+                <input id="sale-customer" type="text" placeholder="Contoh: Bpk. Hendra - Pengiriman Besok"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+
+              <!-- Opsi Fleksibel Ongkos Tukang pada Item Pesanan -->
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                <label class="block font-bold text-amber-900">Skema Ongkos Tukang Item Ini</label>
+                <select id="sale-labor-type" onchange="App.toggleLaborFields(); App.updateSalePreview();"
+                  class="w-full rounded-xl border border-amber-300 px-3 py-2 bg-white font-medium">
+                  <option value="item">Per Item / Borongan (Rp per unit)</option>
+                  <option value="persen">Persentase (% dari harga jual)</option>
+                  <option value="harian">Harian (Tarif harian &times; jumlah hari)</option>
+                  <option value="bulanan">Bulanan (Ikut gaji bulanan tukang)</option>
+                </select>
+
+                <div id="labor-input-wrapper" class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label id="labor-rate-label" class="block text-[11px] font-semibold text-slate-700 mb-1">Ongkos per Unit (Rp)</label>
+                    <input id="sale-labor-rate" type="number" min="0" value="0" oninput="App.updateSalePreview()"
+                      class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white" />
+                  </div>
+                  <div id="labor-days-wrapper" class="hidden">
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jumlah Hari Kerja</label>
+                    <input id="sale-labor-days" type="number" min="1" value="1" oninput="App.updateSalePreview()"
+                      class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white" />
+                  </div>
+                </div>
+                <p id="labor-scheme-hint" class="text-[11px] text-amber-800/80"></p>
+              </div>
+
+              <!-- Preview Keuntungan Langsung -->
+              <div class="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-slate-400">Estimasi Keuntungan Bersih Transaksi</p>
+                  <p id="sale-profit-preview" class="text-base font-extrabold text-emerald-400 tabular-nums">Rp 0</p>
+                </div>
+                <div class="text-right text-[11px] text-slate-300 tabular-nums">
+                  <p id="sale-omzet-preview">Omzet: Rp 0</p>
+                  <p id="sale-hpp-preview">HPP: Rp 0</p>
+                  <p id="sale-labor-preview">Tukang: Rp 0</p>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-sm">
+                <i class="fa-solid fa-check mr-1"></i> Simpan Penjualan
+              </button>
+            </form>
+          </div>
+
+          <!-- Form 2: Catat Barang Dibeli (Restock) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-boxes-packing"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-slate-900 text-sm">Catat Barang Dibeli (Stok Masuk)</h2>
+                <p class="text-[11px] text-slate-500">Menambah jumlah stok barang yang baru dibeli / selesai diproduksi</p>
+              </div>
+            </div>
+
+            <form onsubmit="App.recordPurchase(event)" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Pilih Barang</label>
+                <select id="buy-product-id" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 bg-white"></select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Jumlah Barang Dibeli (Unit)</label>
+                <input id="buy-qty" type="number" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Catatan Supplier / Produksi (Opsional)</label>
+                <input id="buy-note" type="text" placeholder="Contoh: Restock dari Toko Kayu Jaya" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition shadow-sm">
+                <i class="fa-solid fa-plus mr-1"></i> Tambah ke Stok
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Riwayat Transaksi Accounting -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-sm">Riwayat Pencatatan Barang Dibeli &amp; Laku</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">Jenis</th>
+                  <th class="py-3 px-4 font-bold">Barang &amp; Kategori</th>
+                  <th class="py-3 px-4 font-bold text-center">Qty</th>
+                  <th class="py-3 px-4 font-bold">Skema Tukang / Info</th>
+                  <th class="py-3 px-4 font-bold text-right">Total Nilai</th>
+                  <th class="py-3 px-4 font-bold text-right">Keuntungan</th>
+                  <th class="py-3 px-4 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="transaction-history-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- TAB 3: KONFIGURASI MASTER (KHUSUS OWNER / ADMIN)      -->
+      <!-- ===================================================== -->
+      <section id="tab-config" class="hidden space-y-6">
+        <div id="config-locked-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-2xl text-xs font-medium">
+          <i class="fa-solid fa-circle-info mr-1.5"></i> Anda masuk sebagai <strong>Staf Accounting</strong>. Pengaturan modal awal, harga beli, harga jual, dan profil usaha dikunci agar tetap rapi dan aman.
+        </div>
+
+        <div id="config-content" class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 1. Konfigurasi Modal Awal, Gaji Tukang Bulanan & Keamanan -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <h2 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2.5">
+                1. Modal Awal, Gaji Bulanan &amp; PIN
+              </h2>
+              <form onsubmit="App.saveMasterFinance(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">DP / Modal Awal Usaha (Rp)</label>
+                  <input id="cfg-modal-awal" type="number" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Alokasi Gaji Tukang Bulanan (Rp)</label>
+                  <input id="cfg-gaji-bulanan" type="number" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                  <p class="text-[11px] text-slate-400 mt-1">Dihitung pada rekap laba bersih keseluruhan jika ada tukang sistem bulanan.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">PIN Owner</label>
+                    <input id="cfg-owner-pin" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">PIN Accounting</label>
+                    <input id="cfg-acc-pin" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">
+                  Simpan Pengaturan Keuangan
+                </button>
+              </form>
+            </div>
+
+            <!-- 2. Tambah / Edit Master Barang -->
+            <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h2 id="prod-form-title" class="font-bold text-slate-900 text-sm">
+                  2. Tambah Master Barang (Stok Awal, Harga Beli, Harga Jual &amp; Default Tukang)
+                </h2>
+                <button id="prod-cancel-edit-btn" type="button" onclick="App.cancelEditProduct()" class="hidden text-xs font-bold text-rose-600 hover:underline">
+                  Batal Edit
+                </button>
+              </div>
+              <form id="master-product-form" onsubmit="App.saveMasterProduct(event)" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <input id="prod-edit-id" type="hidden" value="" />
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nama Barang / Item</label>
+                  <input id="prod-name" type="text" placeholder="Contoh: Lemari Jati 3 Pintu" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Kategori Produk</label>
+                  <input id="prod-category" list="category-suggestions" type="text" placeholder="Contoh: Lemari" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                  <datalist id="category-suggestions">
+                    <option value="Lemari"></option>
+                    <option value="Meja &amp; Kursi"></option>
+                    <option value="Kitchen Set"></option>
+                    <option value="Tempat Tidur"></option>
+                    <option value="Kayu Galam"></option>
+                    <option value="Bahan Baku"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Stok Awal / Saat Ini (Unit)</label>
+                  <input id="prod-stock" type="number" min="0" value="5" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Harga Beli / Modal Bahan (HPP) (Rp)</label>
+                  <input id="prod-buy-price" type="number" min="0" placeholder="1500000" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Harga Jual (Rp)</label>
+                  <input id="prod-sell-price" type="number" min="0" placeholder="2500000" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Default Skema Ongkos Tukang</label>
+                  <select id="prod-labor-type" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+                    <option value="item">Per Item / Borongan (Rp)</option>
+                    <option value="persen">Persentase (% Harga Jual)</option>
+                    <option value="harian">Harian (Rp / Hari)</option>
+                    <option value="bulanan">Bulanan (Ikut Gaji Bulanan)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nilai Default Ongkos Tukang (Rp atau %)</label>
+                  <input id="prod-labor-rate" type="number" min="0" value="350000" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <div class="flex items-end">
+                  <button id="prod-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition">
+                    + Simpan Barang ke Master
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Daftar Master Barang (Untuk Edit / Hapus) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100">
+              <h3 class="font-bold text-slate-900 text-sm">Daftar Master Barang Terdaftar</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <th class="py-3 px-4 font-bold">Nama Barang</th>
+                    <th class="py-3 px-4 font-bold">Kategori</th>
+                    <th class="py-3 px-4 font-bold text-center">Stok</th>
+                    <th class="py-3 px-4 font-bold text-right">Harga Beli</th>
+                    <th class="py-3 px-4 font-bold text-right">Harga Jual</th>
+                    <th class="py-3 px-4 font-bold">Default Tukang</th>
+                    <th class="py-3 px-4 font-bold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="master-product-list-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Pengaturan Profil Usaha, Alamat & Media Sosial Landing Page -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h2 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2.5">
+              3. Identitas Usaha, Alamat &amp; Tautan Kontak (Landing Page &amp; Footer)
+            </h2>
+            <form onsubmit="App.saveBrandProfile(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nama Usaha</label>
+                <input id="cfg-brand-name" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Slogan / Tagline Header</label>
+                <input id="cfg-brand-tagline" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nomor WhatsApp Resmi (628...)</label>
+                <input id="cfg-brand-wa" type="text" placeholder="6281234567890" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div class="md:col-span-2 lg:col-span-3">
+                <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap Usaha</label>
+                <input id="cfg-brand-address" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Link Instagram</label>
+                <input id="cfg-brand-ig" type="url" placeholder="https://instagram.com/akunanda" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Link Facebook</label>
+                <input id="cfg-brand-fb" type="url" placeholder="https://facebook.com/akunanda" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Email Resmi</label>
+                <input id="cfg-brand-email" type="email" placeholder="admin@arefamebel.id" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div class="md:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="App.resetAllData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition">
+                  Reset Data ke Awal
+                </button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition">
+                  Simpan Identitas &amp; Kontak Usaha
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
-
-  <!-- MOBILE DRAWER MENU -->
-  <div id="drawer-root" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-xs" onclick="if(event.target===this)App.closeDrawer()">
-    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl max-h-[85vh] overflow-y-auto p-4 pb-8 shadow-2xl">
-      <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
-      <div id="drawer-content"></div>
-    </div>
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast-container" class="fixed top-16 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- PRINT CONTAINER -->
-  <div id="print-area" class="hidden"></div>
 
   <script src="./config.js"></script>
   <script src="./app.js"></script>

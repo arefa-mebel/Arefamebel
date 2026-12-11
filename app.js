@@ -501,7 +501,23 @@ const App = {
     }
 
     if (this.state.data.users.length === 0) {
-      const owner = { ...CFG.DEFAULT_OWNER, updatedAt: Utils.nowIso() };
+      const fallbackOwner = {
+        id: 'USR-OWNER',
+        username: 'owner',
+        password: '12345',
+        name: 'Owner Arefa Mebel',
+        role: 'Owner',
+        phone: '081234567890',
+        avatar: '',
+        banner: '',
+        permissions: [
+          'dashboard', 'shop_admin', 'pos_kasir', 'brilink', 'stok',
+          'keuangan_rutin', 'hutang', 'absensi_gaji', 'nasabah',
+          'scan_validasi', 'laporan_audit', 'pesan', 'pengaturan'
+        ]
+      };
+      const baseOwner = (CFG.DEFAULT_OWNER && CFG.DEFAULT_OWNER.id) ? CFG.DEFAULT_OWNER : fallbackOwner;
+      const owner = { ...baseOwner, updatedAt: Utils.nowIso() };
       await this.upsertRecord('users', owner, false);
     }
 
@@ -1631,8 +1647,7 @@ ${s.bizName || 'Arefa Mebel'}`;
       }
     }
 
-    const orderedItemsText = this.state.cart.map((i) => `- ${i.name} (${i.qty}x) = ${Utils.rp(i.price * i.qty)}`).join('
-');
+    const orderedItemsText = this.state.cart.map((i) => `- ${i.name} (${i.qty}x) = ${Utils.rp(i.price * i.qty)}`).join('\n');
     this.state.cart = [];
     localStorage.setItem('arefa_cart', '[]');
     this.renderShell();
@@ -4120,5 +4135,13 @@ Terima kasih.`;
   }
 };
 
-window.addEventListener('DOMContentLoaded', () => App.init());
+window.addEventListener('DOMContentLoaded', () => {
+  App.init().catch((err) => {
+    console.error('Init error:', err);
+    try {
+      App.renderShell();
+      App.renderCurrentView();
+    } catch {}
+  });
+});
 

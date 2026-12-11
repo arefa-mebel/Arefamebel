@@ -6,7 +6,7 @@
 window.AREFA_CONFIG = {
   // 1. URL Web App Google Apps Script (Setelah Deploy di script.google.com)
   // Biarkan kosong "" jika ingin menjalankan dalam mode Offline/Lokal terlebih dahulu
-  GAS_WEB_APP_URL: "",
+  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
 
   // 2. Pengaturan Sinkronisasi Otomatis & Offline-First
   AUTO_SYNC: {

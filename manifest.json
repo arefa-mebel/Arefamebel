@@ -1,0 +1,24 @@
+{
+  "name": "Arefa Mebel - Sistem Usaha & Toko Online",
+  "short_name": "Arefa Mebel",
+  "description": "Aplikasi Manajemen Usaha, POS, Keuangan, Stok, BRILink & Website Shop Arefa Mebel",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#92400e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2392400e'/%3E%3Cpath d='M120 340h272v36H120zm36-130h200v110H156zm40-50h120v36H196z' fill='%23fef3c7'/%3E%3Ctext x='256' y='440' font-family='sans-serif' font-size='54' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EAREFA%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2392400e'/%3E%3Cpath d='M120 340h272v36H120zm36-130h200v110H156zm40-50h120v36H196z' fill='%23fef3c7'/%3E%3Ctext x='256' y='440' font-family='sans-serif' font-size='54' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EAREFA%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

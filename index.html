@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#92400e" />
+  <title>Arefa Mebel — Sistem Usaha & Toko Online</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --app-bg: #f6f5f2;
+      --app-bg-image: none;
+      --card-bg: rgba(255, 255, 255, 0.94);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--app-bg);
+      background-image: var(--app-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #1c1917;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(231, 229, 228, 0.85);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Force Mobile Mode Preview on Desktop */
+    body.force-mobile-mode #app-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      border-left: 1px solid #e7e5e4;
+      border-right: 1px solid #e7e5e4;
+      background: var(--app-bg);
+    }
+    body.force-mobile-mode #desktop-sidebar {
+      display: none !important;
+    }
+    body.force-mobile-mode #mobile-bottom-nav {
+      display: flex !important;
+      max-width: 430px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    body.force-mobile-mode #main-content-area {
+      margin-left: 0 !important;
+      padding-bottom: 5.5rem !important;
+    }
+    /* Force Desktop Mode on Small Screens */
+    body.force-desktop-mode {
+      min-width: 1120px;
+      overflow-x: auto;
+    }
+    body.force-desktop-mode #desktop-sidebar {
+      display: flex !important;
+    }
+    body.force-desktop-mode #mobile-bottom-nav {
+      display: none !important;
+    }
+    body.force-desktop-mode #main-content-area {
+      margin-left: 16rem !important;
+      padding-bottom: 2rem !important;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+    /* Print Styles */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 12mm;
+        z-index: 99999;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-amber-950">
+  <div id="app-shell" class="min-h-screen flex flex-col">
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-40 glass-card border-b border-stone-200/80 px-3 sm:px-6 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="App.navigate('shop')">
+          <div id="header-logo-wrap" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-700 to-amber-900 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0 overflow-hidden">
+            AM
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 id="header-biz-name" class="font-extrabold text-stone-900 text-base sm:text-lg truncate tracking-tight">Arefa Mebel</h1>
+              <span id="net-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online
+              </span>
+            </div>
+            <p id="header-biz-sub" class="text-[11px] text-stone-500 truncate">Mebel Berkualitas &amp; Kayu Galam</p>
+          </div>
+        </div>
+
+        <!-- Quick Public Nav + Mode Switch + Compact Login Portal -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="App.navigate('shop')" data-nav="shop" class="top-nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+            Toko
+          </button>
+          <button onclick="App.navigate('livescore')" data-nav="livescore" class="top-nav-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold text-stone-700 hover:bg-stone-100 transition flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Live Score
+          </button>
+          <button onclick="App.openCartModal()" class="relative p-2 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="Keranjang Pesanan">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Viewport Mode Toggle -->
+          <button id="viewport-toggle-btn" onclick="App.cycleViewportMode()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-[11px] font-semibold text-stone-600 hover:bg-stone-50" title="Ganti Tampilan Desktop / HP">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+            <span id="viewport-mode-label">Auto</span>
+          </button>
+
+          <!-- Compact Login Portal Pill -->
+          <div id="header-auth-area"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BODY LAYOUT -->
+    <div class="flex-1 flex relative">
+      <!-- DESKTOP SIDEBAR (Visible when logged in on Desktop) -->
+      <aside id="desktop-sidebar" class="hidden lg:flex flex-col w-64 fixed top-[57px] bottom-0 left-0 glass-card border-r border-stone-200/80 z-30 overflow-y-auto">
+        <div id="sidebar-profile-card" class="p-3 border-b border-stone-200/70"></div>
+        <nav id="desktop-nav-list" class="flex-1 p-2.5 space-y-1"></nav>
+        <div class="p-3 border-t border-stone-200/70 flex items-center justify-between text-[11px] text-stone-500">
+          <button onclick="App.syncNow(true)" class="inline-flex items-center gap-1 text-amber-800 font-semibold hover:underline">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Sinkron Cloud
+          </button>
+          <span id="sync-queue-badge" class="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">Tersinkron</span>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main id="main-content-area" class="flex-1 w-full px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8 transition-all">
+        <div id="view-container" class="max-w-6xl mx-auto"></div>
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION (Visible on Mobile) -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-stone-200 px-2 py-1.5 flex items-center justify-around">
+    </nav>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-stone-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150"></div>
+  </div>
+
+  <!-- MOBILE DRAWER MENU -->
+  <div id="drawer-root" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-xs" onclick="if(event.target===this)App.closeDrawer()">
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl max-h-[85vh] overflow-y-auto p-4 pb-8 shadow-2xl">
+      <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3"></div>
+      <div id="drawer-content"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-16 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PRINT CONTAINER -->
+  <div id="print-area" class="hidden"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

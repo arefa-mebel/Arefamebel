@@ -4,17 +4,9 @@
  * Database Google Drive (JSON Store + Image Uploader untuk Kuitansi & Katalog)
  * Developer: by : ahmad fd
  * ============================================================================
- * CARA DEPLOY:
- * 1. Buka https://script.google.com -> Proyek Baru -> Tempel seluruh kode ini.
- * 2. Buat folder di Google Drive (misal: "DB_USAHA_KAYU"), salin ID Folder dari URL.
- * 3. Isi DEFAULT_FOLDER_ID di bawah atau kirim folderId dari config.js.
- * 4. Klik "Terapkan" (Deploy) -> "Deployment baru" -> Jenis: "Aplikasi web" (Web App).
- *    - Jalankan sebagai: Saya (Me)
- *    - Yang memiliki akses: Siapa saja (Anyone)
- * 5. Salin URL Web App dan tempel ke `gasWebAppUrl` di file `config.js`.
  */
 
-const DEFAULT_FOLDER_ID = ""; // Opsional: isi ID Folder Google Drive jika tidak dikirim dari config.js
+const DEFAULT_FOLDER_ID = "";
 const DB_FILENAME = "database_usaha_kayu_master.json";
 
 function doGet(e) {
@@ -51,7 +43,6 @@ function handleRequest(e, method) {
     }
 
     if (action === "upload_image") {
-      // Upload Kuitansi Digital (PNG) atau Foto Produk ke Google Drive & jadikan publik agar bisa dikirim via WA API
       const base64Data = params.base64;
       const fileName = params.fileName || ("file_" + Date.now() + ".png");
       const mimeType = params.mimeType || "image/png";
@@ -61,7 +52,6 @@ function handleRequest(e, method) {
       const decoded = Utilities.base64Decode(cleanBase64);
       const blob = Utilities.newBlob(decoded, mimeType, fileName);
 
-      // Simpan di subfolder 'Media_Kuitansi_Katalog'
       const mediaFolder = getOrCreateSubfolder(folder, "Media_Kuitansi_Katalog");
       const file = mediaFolder.createFile(blob);
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -87,9 +77,7 @@ function getTargetFolder(folderId) {
   if (folderId && folderId !== "MASUKKAN_FOLDER_ID_GOOGLE_DRIVE_DI_SINI") {
     try {
       return DriveApp.getFolderById(folderId);
-    } catch (e) {
-      // Fallback ke root folder khusus jika ID salah
-    }
+    } catch (e) {}
   }
   const rootFolders = DriveApp.getFoldersByName("DB_APLIKASI_USAHA_KAYU");
   if (rootFolders.hasNext()) {

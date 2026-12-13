@@ -1,4 +1,4 @@
-const CACHE_NAME = 'galam-wood-erp-v1.0.0';
+const CACHE_NAME = 'galam-wood-erp-v1.0.2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -28,22 +28,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Jangan cache request ke Google Apps Script atau API eksternal
   if (event.request.url.includes('script.google.com') || event.request.url.includes('generativelanguage.googleapis.com')) {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-        }
-        return networkResponse;
-      }).catch(() => cachedResponse);
-      return cachedResponse || fetchPromise;
-    })
+    fetch(event.request).then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        const responseToCache = networkResponse.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, responseToCache);
+        });
+      }
+      return networkResponse;
+    }).catch(() => caches.match(event.request))
   );
 });

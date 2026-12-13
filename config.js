@@ -28,9 +28,9 @@ const APP_CONFIG = {
   // 2. KONFIGURASI DATABASE GOOGLE (Google Apps Script Web App URL + Google Drive)
   database: {
     // Tempel URL Web App hasil deploy dari file Code.gs di sini:
-    gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
+    gasWebAppUrl: "https://script.google.com/macros/s/MASUKKAN_ID_DEPLOY_ANDA_DI_SINI/exec",
     // ID Folder Google Drive untuk menyimpan gambar produk & kuitansi PNG bertanda tangan:
-    driveFolderId: "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J?hl=ID",
+    driveFolderId: "MASUKKAN_FOLDER_ID_GOOGLE_DRIVE_DI_SINI",
     // Mode sinkronisasi otomatis ke cloud (detik), 0 = manual/event-based
     autoSyncIntervalSec: 60
   },
@@ -46,10 +46,6 @@ const APP_CONFIG = {
   // 4. KONFIGURASI WHATSAPP GATEWAY (Kirim Teks + Gambar Kuitansi Bertanda Tangan)
   whatsappApi: {
     // Pilihan provider: 'fonnte' | 'wablas' | 'waha' | 'wablink' | 'wa_me_fallback'
-    // Rekomendasi Gratis / Freemium Terbaik:
-    // - 'fonnte' (Paket gratis tersedia, mendukung parameter 'url' atau 'file' untuk kirim gambar kuitansi)
-    // - 'waha' (WhatsApp HTTP API Self-Hosted 100% Gratis via Docker/Termux/VPS)
-    // - 'wa_me_fallback' (100% Gratis tanpa API Key, membuka WA Web/App + download otomatis gambar kuitansi)
     provider: "fonnte",
     endpoint: "https://api.fonnte.com/send",
     token: "MASUKKAN_TOKEN_API_WA_ANDA_DI_SINI",
@@ -69,9 +65,7 @@ const APP_CONFIG = {
 
   // 5. KONFIGURASI GOOGLE MAPS & ONGKIR COD OTOMATIS
   maps: {
-    // Opsional: Google Maps JavaScript API Key (Jika kosong, menggunakan Leaflet + OpenStreetMap + OSRM Gratis tanpa kartu kredit!)
     googleMapsApiKey: "",
-    // Default tarif ongkir per KM jika belum diset di Akunting
     defaultRatePerKm: 5000,
     defaultMinFee: 15000,
     freeShippingKm: 2

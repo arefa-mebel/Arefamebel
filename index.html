@@ -828,6 +828,29 @@
        CORE JAVASCRIPT ENGINE (IndexedDB, PWA, Maps COD, WA Receipt, AI, RBAC)
        ======================================================================== -->
   <script>
+    // Fallback jika config.js belum termuat
+    const SAFE_CONFIG = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : {
+      defaultCompany: {
+        name: "UD. GALAM JAYA & MEBEL KAYU",
+        tagline: "Pusat Kayu Galam, Pintu, Jendela, Lemari & Brugak / Gazebo Berkualitas",
+        address: "Jl. Raya Utama No. 88, Kec. Pringgarata, Lombok Tengah, NTB",
+        licenseNumber: "NIB: 1804220016539 / SIUP-KAYU-2026",
+        whatsapp: "6287780082550",
+        bankName: "Bank BRI",
+        bankAccount: "1234-01-009876-53-2",
+        bankHolder: "UD. GALAM JAYA",
+        qrisImageUrl: "",
+        storeLat: -8.6186,
+        storeLng: 116.2694,
+        logoUrl: "",
+        activeTheme: "theme-royal-teak"
+      },
+      database: { gasWebAppUrl: "", driveFolderId: "" },
+      ai: { geminiApiKey: "", model: "gemini-2.5-flash" },
+      whatsappApi: { provider: "wa_me_fallback", endpoint: "", token: "", receiptMessageTemplate: "Kuitansi {{no_invoice}} - {{total}}" },
+      maps: { defaultRatePerKm: 5000, defaultMinFee: 15000, freeShippingKm: 2 }
+    };
+
     // Konfigurasi LocalForage (IndexedDB)
     localforage.config({ name: 'GalamWoodERP_DB', storeName: 'erp_store' });
 
@@ -845,12 +868,12 @@
     ];
 
     let appState = {
-      company: { ...APP_CONFIG.defaultCompany },
+      company: { ...SAFE_CONFIG.defaultCompany },
       accounting: {
         initialCapital: 50000000,
-        ratePerKm: APP_CONFIG.maps.defaultRatePerKm,
-        minDeliveryFee: APP_CONFIG.maps.defaultMinFee,
-        freeKm: APP_CONFIG.maps.freeShippingKm,
+        ratePerKm: SAFE_CONFIG.maps.defaultRatePerKm,
+        minDeliveryFee: SAFE_CONFIG.maps.defaultMinFee,
+        freeKm: SAFE_CONFIG.maps.freeShippingKm,
         signatureDataUrl: ""
       },
       products: [],
@@ -870,12 +893,12 @@
     // Seed Data Awal jika IndexedDB masih kosong
     function getDefaultSeedData() {
       return {
-        company: { ...APP_CONFIG.defaultCompany },
+        company: { ...SAFE_CONFIG.defaultCompany },
         accounting: {
           initialCapital: 50000000,
-          ratePerKm: APP_CONFIG.maps.defaultRatePerKm,
-          minDeliveryFee: APP_CONFIG.maps.defaultMinFee,
-          freeKm: APP_CONFIG.maps.freeShippingKm,
+          ratePerKm: SAFE_CONFIG.maps.defaultRatePerKm,
+          minDeliveryFee: SAFE_CONFIG.maps.defaultMinFee,
+          freeKm: SAFE_CONFIG.maps.freeShippingKm,
           signatureDataUrl: ""
         },
         products: [
@@ -888,11 +911,11 @@
           { id: 'PRD-07', name: 'Gazebo Taman Kayu Kelapa & Galam 3x3 Meter', category: 'Brugak & Gazebo', price: 9800000, cost: 6700000, stock: 4, sold: 3, unit: 'Unit', image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80' }
         ],
         users: [
-          { id: 'USR-01', name: 'Super Administrator', username: 'admin', password: '123', role: 'admin', division: 'Direktur / Owner', phone: '6287780082550', baseWage: 0 },
-          { id: 'USR-02', name: 'Bagian Keuangan & Akunting', username: 'akunting', password: '123', role: 'akunting', division: 'Keuangan & Akunting', phone: '628120000001', baseWage: 3500000 },
-          { id: 'USR-03', name: 'Operator Administrasi', username: 'operator', password: '123', role: 'operator', division: 'Administrasi Operator', phone: '628120000002', baseWage: 3000000 },
-          { id: 'USR-04', name: 'Lalu Ahmad (Supir Armada)', username: 'supir1', password: '123', role: 'staf', division: 'Supir Pengantar', phone: '628120000003', baseWage: 150000 },
-          { id: 'USR-05', name: 'Pak Herman (Kepala Tukang)', username: 'tukang1', password: '123', role: 'staf', division: 'Tukang Kayu / Mebel', phone: '628120000004', baseWage: 200000 }
+          { id: 'USR-01', name: 'Super Administrator', username: 'admin', password: 'admin123', role: 'admin', division: 'Direktur / Owner', phone: '6287780082550', baseWage: 0 },
+          { id: 'USR-02', name: 'Bagian Keuangan & Akunting', username: 'akunting', password: '123456', role: 'akunting', division: 'Keuangan & Akunting', phone: '628120000001', baseWage: 3500000 },
+          { id: 'USR-03', name: 'Operator Administrasi', username: 'operator', password: '123456', role: 'operator', division: 'Administrasi Operator', phone: '628120000002', baseWage: 3000000 },
+          { id: 'USR-04', name: 'Lalu Ahmad (Supir Armada)', username: 'supir1', password: '123456', role: 'staf', division: 'Supir Pengantar', phone: '628120000003', baseWage: 150000 },
+          { id: 'USR-05', name: 'Pak Herman (Kepala Tukang)', username: 'tukang1', password: '123456', role: 'staf', division: 'Tukang Kayu / Mebel', phone: '628120000004', baseWage: 200000 }
         ],
         orders: [],
         finances: [
@@ -906,15 +929,12 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
-      // Update password demo text agar sinkron
+
       const savedState = await localforage.getItem('appState');
       if (savedState) {
         appState = savedState;
       } else {
         appState = getDefaultSeedData();
-        // Set password admin demo = admin123, lainnya 123456
-        appState.users[0].password = 'admin123';
-        appState.users.slice(1).forEach(u => u.password = '123456');
         await localforage.setItem('appState', appState);
       }
 
@@ -933,7 +953,6 @@
       if (currentUser) {
         updateAuthNavUI();
       }
-      // Coba tarik update terbaru dari Google Drive jika URL sudah diisi
       syncWithCloud(false);
     });
 
@@ -946,7 +965,7 @@
 
     // Sinkronisasi dengan Google Drive via Code.gs
     async function syncWithCloud(isPush = false) {
-      const url = APP_CONFIG.database.gasWebAppUrl;
+      const url = SAFE_CONFIG.database.gasWebAppUrl;
       const statusText = document.getElementById('syncStatusText');
       if (!url || url.includes('MASUKKAN_ID_DEPLOY')) {
         statusText.textContent = 'Mode Lokal (IndexedDB)';
@@ -959,14 +978,14 @@
             method: 'POST',
             body: JSON.stringify({
               action: 'save_db',
-              folderId: APP_CONFIG.database.driveFolderId,
+              folderId: SAFE_CONFIG.database.driveFolderId,
               data: appState
             })
           });
           const json = await res.json();
           if (json.status === 'success') statusText.textContent = 'Tersinkron Drive ✓';
         } else {
-          const res = await fetch(`${url}?action=load_db&folderId=${encodeURIComponent(APP_CONFIG.database.driveFolderId)}`);
+          const res = await fetch(`${url}?action=load_db&folderId=${encodeURIComponent(SAFE_CONFIG.database.driveFolderId)}`);
           const json = await res.json();
           if (json.status === 'success' && json.data) {
             appState = json.data;
@@ -1225,7 +1244,6 @@
         attribution: '© OpenStreetMap'
       }).addTo(codMapInstance);
 
-      // Marker Gudang/Toko
       L.marker([storeLat, storeLng]).addTo(codMapInstance).bindPopup(`<b>Gudang: ${appState.company.name}</b>`).openPopup();
 
       if (selectedCodLocation.lat && selectedCodLocation.lng) {
@@ -1256,7 +1274,6 @@
         codMarker = L.marker([lat, lng]).addTo(codMapInstance).bindPopup('Lokasi Tujuan Pengantaran').openPopup();
       }
 
-      // Hitung jarak jalan raya via OSRM gratis (fallback Haversine * 1.25 jika offline)
       let distKm = calcHaversineKm(storeLat, storeLng, lat, lng) * 1.25;
       try {
         const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${storeLng},${storeLat};${lng},${lat}?overview=false`);
@@ -1321,7 +1338,6 @@
         if (!codAddress) codAddress = `Koordinat Maps (${selectedCodLocation.lat.toFixed(5)}, ${selectedCodLocation.lng.toFixed(5)})`;
       }
 
-      // Kurangi stok barang secara otomatis
       for (const item of buyerCart) {
         const prod = appState.products.find(p => p.id === item.productId);
         if (!prod || prod.stock < item.qty) {
@@ -1336,7 +1352,6 @@
       const shippingFee = method === 'COD' ? selectedCodLocation.shippingFee : 0;
       const grandTotal = subtotal + shippingFee;
 
-      // Status pembayaran: Transfer/QRIS menunggu verifikasi/lunas, COD & Cash menunggu konfirmasi Staf/Supir
       const payStatus = (method === 'COD' || method === 'CASH') ? 'MENUNGGU KONFIRMASI STAF/SUPIR' : 'LUNAS / TERVERIFIKASI';
 
       const newOrder = {
@@ -1359,7 +1374,6 @@
 
       appState.orders.unshift(newOrder);
 
-      // Jika langsung lunas (non-COD/Cash), catat ke kas masuk keuangan
       if (payStatus === 'LUNAS / TERVERIFIKASI') {
         appState.finances.unshift({
           id: 'FIN-' + Date.now().toString().slice(-6),
@@ -1380,7 +1394,6 @@
       renderCatalog();
       closeModal('cartModal');
 
-      // Render Kuitansi Digital bertanda tangan Akunting & kirim otomatis ke WhatsApp
       await openReceiptPreviewAndSendWa(newOrder, true);
     }
 
@@ -1393,11 +1406,9 @@
       const ctx = canvas.getContext('2d');
       const c = appState.company;
 
-      // Background Putih Kuitansi Profesional
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Header Bingkai Kayu / Cokelat Tua
       ctx.fillStyle = '#3b1f0e';
       ctx.fillRect(0, 0, canvas.width, 115);
 
@@ -1409,7 +1420,6 @@
       ctx.fillText(c.address.slice(0, 68), 28, 66);
       ctx.fillText(`WA: ${c.whatsapp} | ${c.licenseNumber}`, 28, 86);
 
-      // Judul Kuitansi
       ctx.fillStyle = '#1f140d';
       ctx.font = 'bold 18px Tahoma, Arial';
       ctx.fillText('KUITANSI PEMBAYARAN RESMI', 28, 150);
@@ -1422,14 +1432,12 @@
       ctx.fillText(`Metode      : ${order.paymentMethod} (${order.paymentStatus})`, 28, 238);
       ctx.fillText(`Alamat      : ${order.deliveryAddress.slice(0, 58)}`, 28, 258);
 
-      // Garis Pemisah Tabel
       ctx.strokeStyle = '#d1d5db';
       ctx.beginPath();
       ctx.moveTo(28, 278);
       ctx.lineTo(572, 278);
       ctx.stroke();
 
-      // Header Item
       ctx.fillStyle = '#111827';
       ctx.font = 'bold 13px Tahoma, Arial';
       ctx.fillText('Deskripsi Barang Kayu', 28, 300);
@@ -1468,7 +1476,6 @@
       ctx.fillText('TOTAL PEMBAYARAN:', 28, y);
       ctx.fillText(formatRupiah(order.grandTotal), 450, y);
 
-      // Stempel Lunas / Status
       ctx.save();
       ctx.translate(150, 610);
       ctx.rotate(-0.12);
@@ -1481,7 +1488,6 @@
       ctx.fillText(order.paymentStatus.includes('LUNAS') ? 'TERVERIFIKASI / LUNAS' : 'COD / PROSES ANTAR', 0, 5);
       ctx.restore();
 
-      // Area Tanda Tangan Resmi Bagian Akunting
       ctx.fillStyle = '#1f2937';
       ctx.font = '12px Tahoma, Arial';
       ctx.fillText('Disahkan oleh Bagian Akunting,', 370, 555);
@@ -1512,7 +1518,7 @@
     }
 
     async function sendReceiptToWhatsapp(order, pngDataUrl) {
-      const waCfg = APP_CONFIG.whatsappApi;
+      const waCfg = SAFE_CONFIG.whatsappApi;
       const c = appState.company;
       const msgText = waCfg.receiptMessageTemplate
         .replace(/{{nama_pelanggan}}/g, order.customerName)
@@ -1523,16 +1529,15 @@
         .replace(/{{status_bayar}}/g, order.paymentStatus)
         .replace(/{{metode}}/g, order.paymentMethod);
 
-      // 1. Jika Google Drive Code.gs aktif, unggah gambar kuitansi PNG agar mendapat URL publik untuk dikirim via WA API
       let publicImageUrl = '';
-      const gasUrl = APP_CONFIG.database.gasWebAppUrl;
+      const gasUrl = SAFE_CONFIG.database.gasWebAppUrl;
       if (gasUrl && !gasUrl.includes('MASUKKAN_ID_DEPLOY')) {
         try {
           const upRes = await fetch(gasUrl, {
             method: 'POST',
             body: JSON.stringify({
               action: 'upload_image',
-              folderId: APP_CONFIG.database.driveFolderId,
+              folderId: SAFE_CONFIG.database.driveFolderId,
               fileName: `Kuitansi_${order.id}.png`,
               mimeType: 'image/png',
               base64: pngDataUrl
@@ -1543,7 +1548,6 @@
         } catch (e) {}
       }
 
-      // 2. Kirim via API WA Gateway (Fonnte / Wablas / WAHA) jika token diisi
       if (waCfg.token && !waCfg.token.includes('MASUKKAN_TOKEN')) {
         try {
           const formData = new FormData();
@@ -1556,12 +1560,10 @@
             headers: { 'Authorization': waCfg.token },
             body: formData
           });
-          console.log('Kuitansi WA terkirim via Gateway.');
           return;
         } catch (e) {}
       }
 
-      // 3. Fallback Gratis 100%: Buka WhatsApp langsung dengan teks terformat
       const waLink = `https://wa.me/${order.customerWa}?text=${encodeURIComponent(msgText)}`;
       window.open(waLink, '_blank');
     }
@@ -1737,8 +1739,7 @@
       const best = sorted[0];
       const worst = sorted[sorted.length - 1];
 
-      // Jika Gemini API Key diisi di config.js, gunakan Gemini AI langsung
-      const apiKey = APP_CONFIG.ai.geminiApiKey;
+      const apiKey = SAFE_CONFIG.ai.geminiApiKey;
       if (apiKey && !apiKey.includes('MASUKKAN_GEMINI_API_KEY')) {
         box.innerHTML = `<p class="animate-pulse"><i class="fa-solid fa-spinner fa-spin mr-1"></i> AI sedang menganalisis data penjualan kayu galam, mebel, dan arus kas Anda...</p>`;
         try {
@@ -1747,7 +1748,7 @@
           Produk kurang diminati: ${worst?.name} (terjual ${worst?.sold}, sisa stok ${worst?.stock}).
           Total transaksi: ${appState.orders.length}.
           Berikan ringkasan singkat (3 poin dengan HTML <b> dan <br>): 1) Analisis produk paling laku, 2) Strategi mendongkrak produk kurang laku, 3) Saran ekspansi usaha konkret.`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${APP_CONFIG.ai.model}:generateContent?key=${apiKey}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${SAFE_CONFIG.ai.model}:generateContent?key=${apiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -1755,14 +1756,12 @@
           const data = await res.json();
           const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
           if (aiText) {
-            box.innerHTML = aiText.replace(/
-/g, '<br>');
+            box.innerHTML = aiText.replace(/\n/g, '<br>');
             return;
           }
         } catch (e) {}
       }
 
-      // Analisis Cerdas Lokal Berbasis Data Real-Time
       box.innerHTML = `
         <p><strong>1. Produk Paling Laku (Star Product):</strong> <b>${best ? best.name : '-'}</b> dengan total penjualan <b>${best ? best.sold : 0} ${best ? best.unit : ''}</b> (sisa stok: ${best ? best.stock : 0}). Pastikan pengadaan bahan baku dari suplayer kayu selalu aman minimal 30% di atas rata-rata pesanan mingguan.</p>
         <p><strong>2. Produk Kurang Diminati (Slow Moving):</strong> <b>${worst ? worst.name : '-'}</b> (terjual ${worst ? worst.sold : 0} ${worst ? worst.unit : ''}). Disarankan membuat paket bundling (misal: paket pembelian pintu gratis ongkir radius 10 km atau potongan harga khusus kontraktor/tukang).</p>

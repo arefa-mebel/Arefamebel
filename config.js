@@ -1,61 +1,57 @@
 /**
- * ============================================================================
- * KONFIGURASI SISTEM (config.js)
- * Sistem Manajemen Penjualan, Stok & Keuangan Usaha Kayu & Mebel
- * by : ahmad fd
- * ============================================================================
+ * Konfigurasi Aplikasi E-Commerce, Kasir, Keuangan & Stok - AREFA MEBEL
+ * Developer: by : ahmad fd
  */
 
-const APP_CONFIG = {
+const CONFIG = {
+  // 1. Koneksi Cloud Google Apps Script & Google Drive
+  gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
+  driveFolderId: "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J",
+  driveFolderUrl: "https://drive.google.com/drive/folders/1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J?hl=ID",
+  dbFileName: "database_usaha_kayu_master.json",
+
+  // 2. Pengaturan Sinkronisasi Otomatis & Offline PWA
+  autoSyncEnabled: true,
+  autoSyncIntervalMs: 30000,
+  syncTimeoutMs: 25000,
+  appVersion: "2.2.0",
+
+  // 3. Identitas Default Usaha
   defaultCompany: {
-    name: "UD. GALAM JAYA & MEBEL KAYU",
+    name: "AREFA MEBEL",
     tagline: "Penjualan Kayu Galam, Pintu, Jendela, Lemari & Brugak / Gazebo",
-    address: "Jl. Raya Utama No. 88, Kec. Pringgarata, Lombok Tengah, NTB",
-    licenseNumber: "NIB: 1804220016539",
+    nib: "1804220016539",
     whatsapp: "6287780082550",
+    address: "Jl. Raya Utama No. 88, Kec. Pringgarata, Lombok Tengah, NTB",
+    latitude: "-8.6186",
+    longitude: "116.2564",
     bankName: "Bank BRI",
-    bankAccount: "1234-01-009876-53-2",
-    bankHolder: "UD. GALAM JAYA",
-    qrisImageUrl: "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=00020101021126570011ID.DANA.WWW011893600915300000000002090000000005204599953033605802ID5915UD_GALAM_JAYA6014LOMBOK_TENGAH6304ABCD",
-    storeLat: -8.6186,
-    storeLng: 116.2694,
-    logoUrl: "",
-    activeTheme: "theme-royal-teak",
+    bankAccountNumber: "",
+    bankAccountHolder: "AREFA MEBEL",
+    logoBase64: "",
     receiptValidText: "DOKUMEN SAH & TERVERIFIKASI RESMI OLEH SISTEM AKUNTING",
-    receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM"
+    receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM",
+    theme: "royal-teak"
   },
 
-  database: {
-    gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
-    autoSyncIntervalSec: 15
+  // 4. Kredensial Admin Awal
+  defaultAdmin: {
+    username: "admin",
+    password: "123",
+    fullName: "Administrator Utama",
+    role: "admin"
   },
 
-  ai: {
-    geminiApiKey: "",
-    model: "gemini-2.5-flash"
-  },
-
-  whatsappApi: {
-    provider: "fonnte",
-    endpoint: "https://api.fonnte.com/send",
-    token: "",
-    receiptMessageTemplate:
-      "Halo *{{nama_pelanggan}}*,\n\n" +
-      "Terima kasih telah berbelanja di *{{nama_usaha}}*.\n" +
-      "Rincian transaksi Anda:\n" +
-      "• No. Kuitansi: *{{no_invoice}}*\n" +
-      "• Tanggal: {{tanggal}}\n" +
-      "• Total Tagihan: *{{total}}*\n" +
-      "• Status Pembayaran: *{{status_bayar}}*\n" +
-      "• Metode: {{metode}}\n\n" +
-      "Cek keaslian kuitansi secara online melalui tautan verifikasi:\n{{link_verifikasi}}\n\n" +
-      "Hormat kami,\n*{{nama_usaha}}*"
-  },
-
-  maps: {
-    googleMapsApiKey: "",
-    defaultRatePerKm: 5000,
-    defaultMinFee: 15000,
-    freeShippingKm: 2
+  // 5. Pengaturan Cetak Struk / Kuitansi Thermal & A4
+  printSettings: {
+    paperWidthMm: 58,
+    currencySymbol: "Rp",
+    locale: "id-ID",
+    footerCredit: "by : ahmad fd"
   }
 };
+
+window.CONFIG = CONFIG;
+window.APP_CONFIG = CONFIG;
+window.GAS_WEB_APP_URL = CONFIG.gasWebAppUrl;
+window.DRIVE_FOLDER_ID = CONFIG.driveFolderId;

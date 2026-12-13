@@ -1,11 +1,11 @@
 {
-  "name": "UD. Galam Jaya & Mebel Kayu - ERP & Toko",
+  "name": "UD. Galam Jaya & Mebel Kayu",
   "short_name": "GalamWood ERP",
-  "description": "Aplikasi Penjualan Kayu Galam, Mebel Kayu, Akunting & Manajemen Operasional",
+  "description": "Sistem Manajemen Penjualan, Stok & Keuangan Usaha Kayu & Mebel",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#1c130d",
-  "theme_color": "#6b3e26",
+  "theme_color": "#5c3317",
   "orientation": "any",
   "icons": [
     {

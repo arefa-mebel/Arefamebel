@@ -1,12 +1,12 @@
 /**
  * ============================================================================
  * GOOGLE APPS SCRIPT BACKEND (Code.gs)
- * Database Google Drive (JSON Store + Image Uploader untuk Kuitansi & Katalog)
- * Developer: by : ahmad fd
+ * Database Google Drive (JSON Store & Media Uploader)
+ * by : ahmad fd
  * ============================================================================
  */
 
-const DEFAULT_FOLDER_ID = "";
+const DEFAULT_FOLDER_ID = "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J";
 const DB_FILENAME = "database_usaha_kayu_master.json";
 
 function doGet(e) {
@@ -27,8 +27,8 @@ function handleRequest(e, method) {
     }
 
     const action = params.action || "load_db";
-    const folderId = params.folderId || DEFAULT_FOLDER_ID;
-    const folder = getTargetFolder(folderId);
+    const rawFolderId = (params.folderId || DEFAULT_FOLDER_ID || "").split("?")[0].trim();
+    const folder = getTargetFolder(rawFolderId);
 
     if (action === "load_db") {
       const dbData = readJsonDatabase(folder);
@@ -37,16 +37,16 @@ function handleRequest(e, method) {
 
     if (action === "save_db") {
       const payload = params.data;
-      if (!payload) throw new Error("Data payload kosong.");
+      if (!payload) throw new Error("Payload data kosong.");
       writeJsonDatabase(folder, payload);
-      return jsonResponse({ status: "success", message: "Database berhasil disinkronkan ke Google Drive.", timestamp: new Date().toISOString() });
+      return jsonResponse({ status: "success", message: "Database tersinkronisasi.", timestamp: new Date().toISOString() });
     }
 
     if (action === "upload_image") {
       const base64Data = params.base64;
       const fileName = params.fileName || ("file_" + Date.now() + ".png");
       const mimeType = params.mimeType || "image/png";
-      if (!base64Data) throw new Error("Data gambar base64 tidak ditemukan.");
+      if (!base64Data) throw new Error("Data gambar tidak ditemukan.");
 
       const cleanBase64 = base64Data.replace(/^data:[a-zA-Z0-9/+.-]+;base64,/, "");
       const decoded = Utilities.base64Decode(cleanBase64);
@@ -67,14 +67,14 @@ function handleRequest(e, method) {
       });
     }
 
-    return jsonResponse({ status: "error", message: "Action tidak dikenali: " + action });
+    return jsonResponse({ status: "error", message: "Action tidak valid: " + action });
   } catch (err) {
     return jsonResponse({ status: "error", message: err.toString() });
   }
 }
 
 function getTargetFolder(folderId) {
-  if (folderId && folderId !== "MASUKKAN_FOLDER_ID_GOOGLE_DRIVE_DI_SINI") {
+  if (folderId) {
     try {
       return DriveApp.getFolderById(folderId);
     } catch (e) {}

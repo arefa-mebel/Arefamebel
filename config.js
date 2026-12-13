@@ -27,7 +27,6 @@ const APP_CONFIG = {
 
   database: {
     gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
-    driveFolderId: "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J",
     autoSyncIntervalSec: 15
   },
 

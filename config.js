@@ -1,22 +1,23 @@
 /**
- * Konfigurasi Aplikasi E-Commerce, Kasir, Keuangan & Stok - AREFA MEBEL
+ * Konfigurasi Universal Anti-Macet - AREFA MEBEL
  * Developer: by : ahmad fd
  */
 
-const CONFIG = {
-  // 1. Koneksi Cloud Google Apps Script & Google Drive
-  gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
-  driveFolderId: "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J",
-  driveFolderUrl: "https://drive.google.com/drive/folders/1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J?hl=ID",
-  dbFileName: "database_usaha_kayu_master.json",
+const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec";
+const DRIVE_ID = "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J";
 
-  // 2. Pengaturan Sinkronisasi Otomatis & Offline PWA
+const CONFIG = {
+  gasWebAppUrl: GAS_ENDPOINT,
+  gasUrl: GAS_ENDPOINT,
+  scriptUrl: GAS_ENDPOINT,
+  webAppUrl: GAS_ENDPOINT,
+  driveFolderId: DRIVE_ID,
+  folderId: DRIVE_ID,
+  dbFileName: "database_usaha_kayu_master.json",
   autoSyncEnabled: true,
   autoSyncIntervalMs: 30000,
-  syncTimeoutMs: 25000,
-  appVersion: "2.2.0",
-
-  // 3. Identitas Default Usaha
+  syncTimeoutMs: 12000,
+  appVersion: "2.2.1",
   defaultCompany: {
     name: "AREFA MEBEL",
     tagline: "Penjualan Kayu Galam, Pintu, Jendela, Lemari & Brugak / Gazebo",
@@ -33,16 +34,12 @@ const CONFIG = {
     receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM",
     theme: "royal-teak"
   },
-
-  // 4. Kredensial Admin Awal
   defaultAdmin: {
     username: "admin",
     password: "123",
     fullName: "Administrator Utama",
     role: "admin"
   },
-
-  // 5. Pengaturan Cetak Struk / Kuitansi Thermal & A4
   printSettings: {
     paperWidthMm: 58,
     currencySymbol: "Rp",
@@ -53,5 +50,6 @@ const CONFIG = {
 
 window.CONFIG = CONFIG;
 window.APP_CONFIG = CONFIG;
-window.GAS_WEB_APP_URL = CONFIG.gasWebAppUrl;
-window.DRIVE_FOLDER_ID = CONFIG.driveFolderId;
+window.GAS_WEB_APP_URL = GAS_ENDPOINT;
+window.GAS_URL = GAS_ENDPOINT;
+window.DRIVE_FOLDER_ID = DRIVE_ID;

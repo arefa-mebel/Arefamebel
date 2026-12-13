@@ -28,9 +28,9 @@ const APP_CONFIG = {
   // 2. KONFIGURASI DATABASE GOOGLE (Google Apps Script Web App URL + Google Drive)
   database: {
     // Tempel URL Web App hasil deploy dari file Code.gs di sini:
-    gasWebAppUrl: "https://script.google.com/macros/s/MASUKKAN_ID_DEPLOY_ANDA_DI_SINI/exec",
+    gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
     // ID Folder Google Drive untuk menyimpan gambar produk & kuitansi PNG bertanda tangan:
-    driveFolderId: "MASUKKAN_FOLDER_ID_GOOGLE_DRIVE_DI_SINI",
+    driveFolderId: "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J?hl=ID",
     // Mode sinkronisasi otomatis ke cloud (detik), 0 = manual/event-based
     autoSyncIntervalSec: 60
   },

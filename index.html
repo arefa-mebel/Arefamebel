@@ -877,7 +877,9 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          for (let r of regs) r.update();
+        }).catch(() => {});
       }
 
       const savedState = await localforage.getItem('appState');
@@ -1039,35 +1041,72 @@
       }
     }
 
+    let lastCloudErrorMsg = "";
+
     async function syncWithCloud(isPush = false) {
       const url = SAFE_CONFIG.database.gasWebAppUrl;
       const folderId = getCleanFolderId();
       if (!url) {
-        setSyncIndicator('err', 'Penyimpanan Lokal');
+        setSyncIndicator('err', 'URL GAS Kosong');
         return false;
       }
 
       isSyncBusy = true;
+      lastCloudErrorMsg = "";
       try {
         setSyncIndicator('busy', isPush ? 'Menyimpan ke Cloud...' : 'Sinkronisasi...');
         if (isPush) {
-          const res = await fetchWithTimeout(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            redirect: 'follow',
-            body: JSON.stringify({
-              action: 'save_db',
-              folderId: folderId,
-              data: appState
-            })
-          }, 18000);
-          const text = await res.text();
-          const json = JSON.parse(text);
-          if (json.status === 'success') {
+          const payloadStr = JSON.stringify({
+            action: 'save_db',
+            folderId: folderId,
+            data: appState
+          });
+
+          let postSucceeded = false;
+          try {
+            const res = await fetchWithTimeout(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              redirect: 'follow',
+              body: payloadStr
+            }, 18000);
+            const text = await res.text();
+            const json = JSON.parse(text);
+            if (json.status === 'success') {
+              postSucceeded = true;
+            } else {
+              lastCloudErrorMsg = json.message || 'Server GAS menolak penyimpanan.';
+              throw new Error(lastCloudErrorMsg);
+            }
+          } catch (postErr) {
+            if (!lastCloudErrorMsg) {
+              await fetchWithTimeout(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: payloadStr
+              }, 15000);
+              await new Promise(r => setTimeout(r, 1500));
+              const verifyRes = await fetchWithTimeout(`${url}?action=load_db&folderId=${encodeURIComponent(folderId)}&_t=${Date.now()}`, {
+                method: 'GET',
+                redirect: 'follow',
+                cache: 'no-store'
+              }, 12000);
+              const verifyJson = JSON.parse(await verifyRes.text());
+              if (verifyJson.status === 'success' && verifyJson.data) {
+                postSucceeded = true;
+              } else {
+                lastCloudErrorMsg = verifyJson.message || postErr.message;
+                throw new Error(lastCloudErrorMsg);
+              }
+            } else {
+              throw postErr;
+            }
+          }
+
+          if (postSucceeded) {
             setSyncIndicator('ok', 'Tersinkron Cloud ✓');
             return true;
-          } else {
-            throw new Error(json.message || 'Gagal simpan');
           }
         } else {
           const cacheBuster = Date.now();
@@ -1077,7 +1116,14 @@
             cache: 'no-store'
           }, 15000);
           const text = await res.text();
-          const json = JSON.parse(text);
+          let json;
+          try {
+            json = JSON.parse(text);
+          } catch (parseErr) {
+            lastCloudErrorMsg = "GAS mengembalikan halaman HTML (bukan JSON). Pastikan akses Deploy disetel ke 'Anyone / Siapa saja'.";
+            throw new Error(lastCloudErrorMsg);
+          }
+
           if (json.status === 'success' && json.data) {
             appState = {
               ...getDefaultSeedData(),
@@ -1101,12 +1147,14 @@
             isSyncBusy = false;
             return await syncWithCloud(true);
           } else {
-            throw new Error(json.message || 'Gagal baca cloud');
+            lastCloudErrorMsg = json.message || 'Gagal membaca database dari Google Drive.';
+            throw new Error(lastCloudErrorMsg);
           }
         }
       } catch (e) {
-        console.warn('Sync warning:', e);
-        setSyncIndicator('err', 'Gagal Sinkron (Klik Ulang)');
+        if (!lastCloudErrorMsg) lastCloudErrorMsg = e.message || String(e);
+        console.warn('Sync error:', lastCloudErrorMsg);
+        setSyncIndicator('err', 'Gagal Sinkron');
         return false;
       } finally {
         isSyncBusy = false;
@@ -2379,7 +2427,7 @@
       if (synced) {
         alert('Pengaturan perusahaan & redaksi kuitansi berhasil disimpan dan tersinkronisasi ke Google Drive.');
       } else {
-        alert('Pengaturan tersimpan di perangkat ini, namun sinkronisasi ke Google Drive belum berhasil. Periksa koneksi internet atau izin deployment Google Apps Script (Anyone).');
+        alert('Sinkronisasi ke Google Drive gagal.\nPenyebab teknis: ' + (lastCloudErrorMsg || 'Koneksi terputus atau URL GAS belum diakses.'));
       }
     }
 

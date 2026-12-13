@@ -135,9 +135,9 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="syncWithCloud(true)" id="syncStatusBtn" title="Sinkronisasi Database Cloud" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5" style="border-color: var(--border);">
-          <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
-          <span class="hidden md:inline" id="syncStatusText">Sinkronisasi Cloud</span>
+        <button onclick="manualForceSync()" id="syncStatusBtn" title="Klik untuk Sinkronisasi Cloud Sekarang" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5" style="border-color: var(--border);">
+          <i id="syncStatusIcon" class="fa-solid fa-cloud text-amber-500"></i>
+          <span class="hidden md:inline" id="syncStatusText">Memuat Cloud...</span>
         </button>
 
         <button onclick="switchView('storefront')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border hover:opacity-80" style="border-color: var(--border);">
@@ -159,6 +159,32 @@
 
   <!-- KONTEN UTAMA -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 no-print">
+
+    <!-- ========================================================================
+         HALAMAN VERIFIKASI KUITANSI ONLINE (SAAT BARCODE/QR KUITANSI DI-SCAN)
+         ======================================================================== -->
+    <section id="view-verify-receipt" class="hidden max-w-xl mx-auto space-y-5">
+      <div class="app-card p-6 sm:p-8 space-y-5 text-center">
+        <div id="verifyBadgeIcon" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl bg-amber-500/20 text-amber-600">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+        </div>
+        <div class="space-y-2">
+          <span id="verifyStatusPill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-slate-200 text-slate-800">
+            MEMERIKSA DOKUMEN...
+          </span>
+          <h2 id="verifyTitleHeading" class="text-xl font-extrabold">Verifikasi Kuitansi Digital</h2>
+          <p id="verifyCustomStatement" class="text-sm font-semibold leading-relaxed px-2"></p>
+        </div>
+
+        <div id="verifyDetailBox" class="text-left p-4 rounded-xl border text-xs sm:text-sm space-y-2 hidden" style="background: var(--bg-main); border-color: var(--border);"></div>
+
+        <div class="pt-2 flex flex-wrap justify-center gap-2">
+          <button onclick="exitVerifyMode()" class="px-4 py-2.5 rounded-lg text-xs font-bold btn-primary">
+            <i class="fa-solid fa-store mr-1"></i> Buka Katalog Utama
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- ========================================================================
          HALAMAN 1: KATALOG PRODUK (E-COMMERCE)
@@ -506,11 +532,11 @@
         </div>
       </div>
 
-      <!-- TAB 7: PENGATURAN ADMIN, BACKUP & RESET TOTAL -->
+      <!-- TAB 7: PENGATURAN ADMIN, REDAKSI QR KUITANSI, BACKUP & RESET TOTAL -->
       <div id="tab-admin-settings" class="role-tab-panel hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="app-card p-5 space-y-3 text-sm">
-            <h3 class="font-bold text-base"><i class="fa-solid fa-building-shield mr-2"></i>Profil Perusahaan & Pembayaran</h3>
+            <h3 class="font-bold text-base"><i class="fa-solid fa-building-shield mr-2"></i>Profil Perusahaan, Redaksi Verifikasi Kuitansi & Pembayaran</h3>
             <div>
               <label class="block text-xs font-semibold mb-1">Nama Usaha</label>
               <input type="text" id="admCompanyName" class="w-full px-3 py-2 rounded-lg" />
@@ -567,8 +593,22 @@
                 <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'qrisImageUrl')" class="w-full text-xs py-1.5" />
               </div>
             </div>
+
+            <!-- PENGATURAN REDAKSI BARCODE / QR VERIFIKASI KUITANSI -->
+            <div class="border-t pt-3 space-y-2.5" style="border-color: var(--border);">
+              <p class="text-xs font-bold text-emerald-700"><i class="fa-solid fa-qrcode mr-1"></i> Redaksi Keterangan Scan Barcode / QR Kuitansi:</p>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Redaksi Jika Kuitansi VALID (Terdaftar)</label>
+                <textarea id="admReceiptValidText" rows="2" class="w-full px-3 py-2 rounded-lg text-xs" placeholder="Contoh: DOKUMEN SAH & TERVERIFIKASI RESMI OLEH SISTEM AKUNTING"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Redaksi Jika Kuitansi TIDAK VALID (Tidak Terdaftar)</label>
+                <textarea id="admReceiptInvalidText" rows="2" class="w-full px-3 py-2 rounded-lg text-xs" placeholder="Contoh: DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM"></textarea>
+              </div>
+            </div>
+
             <button onclick="saveAdminCompanySettings()" class="w-full py-2.5 rounded-lg font-bold btn-primary">
-              Simpan Pengaturan Perusahaan
+              Simpan Pengaturan & Sinkron Cloud
             </button>
           </div>
 
@@ -656,7 +696,7 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN BERSIH (TANPA HINT AKUN/PASSWORD) -->
+  <!-- MODAL LOGIN BERSIH -->
   <div id="loginModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 no-print">
     <div class="app-card max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -677,7 +717,7 @@
     </div>
   </div>
 
-  <!-- MODAL KUITANSI DIGITAL -->
+  <!-- MODAL KUITANSI DIGITAL DENGAN QR CODE VERIFIKASI -->
   <div id="receiptModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 no-print">
     <div class="app-card max-w-xl w-full p-5 space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -685,7 +725,7 @@
         <button onclick="closeModal('receiptModal')" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="flex justify-center bg-gray-100 p-3 rounded-xl overflow-x-auto">
-        <canvas id="receiptRenderCanvas" width="600" height="760" class="max-w-full h-auto shadow-md bg-white"></canvas>
+        <canvas id="receiptRenderCanvas" width="600" height="800" class="max-w-full h-auto shadow-md bg-white"></canvas>
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="downloadReceiptImage()" class="flex-1 py-2 rounded-lg text-xs font-bold border" style="border-color: var(--border);">
@@ -723,9 +763,11 @@
         storeLat: -8.6186,
         storeLng: 116.2694,
         logoUrl: "",
-        activeTheme: "theme-royal-teak"
+        activeTheme: "theme-royal-teak",
+        receiptValidText: "DOKUMEN SAH & TERVERIFIKASI RESMI OLEH SISTEM AKUNTING",
+        receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM"
       },
-      database: { gasWebAppUrl: "", driveFolderId: "" },
+      database: { gasWebAppUrl: "", driveFolderId: "", autoSyncIntervalSec: 15 },
       ai: { geminiApiKey: "", model: "gemini-2.5-flash" },
       whatsappApi: { provider: "wa_me_fallback", endpoint: "", token: "", receiptMessageTemplate: "Kuitansi {{no_invoice}} - {{total}}" },
       maps: { defaultRatePerKm: 5000, defaultMinFee: 15000, freeShippingKm: 2 }
@@ -758,7 +800,8 @@
       products: [],
       users: [],
       orders: [],
-      finances: []
+      finances: [],
+      lastUpdatedAt: ""
     };
 
     let buyerCart = [];
@@ -768,6 +811,7 @@
     let codMarker = null;
     let selectedCodLocation = { lat: null, lng: null, distanceKm: 0, shippingFee: 0, address: "" };
     let activeReceiptOrder = null;
+    let isSyncBusy = false;
 
     function getDefaultSeedData() {
       return {
@@ -797,8 +841,19 @@
         orders: [],
         finances: [
           { id: 'FIN-01', date: new Date().toISOString().slice(0, 10), type: 'IN', desc: 'Modal Awal Kas Usaha', amount: 50000000, staffId: '', status: 'LUNAS' }
-        ]
+        ],
+        lastUpdatedAt: ""
       };
+    }
+
+    function getVerifyReceiptParam() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get('verify') || '';
+    }
+
+    function buildReceiptVerificationUrl(orderId) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      return `${baseUrl}?verify=${encodeURIComponent(orderId)}`;
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -808,10 +863,13 @@
 
       const savedState = await localforage.getItem('appState');
       if (savedState) {
-        appState = savedState;
+        appState = {
+          ...getDefaultSeedData(),
+          ...savedState,
+          company: { ...SAFE_CONFIG.defaultCompany, ...(savedState.company || {}) }
+        };
       } else {
         appState = getDefaultSeedData();
-        await localforage.setItem('appState', appState);
       }
 
       const savedCart = await localforage.getItem('buyerCart');
@@ -829,58 +887,200 @@
       if (currentUser) {
         updateAuthNavUI();
       }
-      syncWithCloud(false);
+
+      const verifyId = getVerifyReceiptParam();
+      if (verifyId) {
+        showVerifyReceiptView(verifyId);
+      }
+
+      // Sinkronisasi langsung dengan cloud saat halaman dimuat
+      await syncWithCloud(false);
+
+      // Re-evaluasi verifikasi kuitansi setelah data terbaru ditarik dari cloud
+      if (verifyId) {
+        renderVerificationResult(verifyId);
+      }
+
+      // Auto-sync berkala setiap 15 detik untuk menarik perubahan antar device
+      const intervalSec = Number(SAFE_CONFIG.database.autoSyncIntervalSec || 15);
+      setInterval(() => {
+        if (!isSyncBusy && document.visibilityState === 'visible') {
+          syncWithCloud(false);
+        }
+      }, intervalSec * 1000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !isSyncBusy) {
+          syncWithCloud(false);
+        }
+      });
     });
 
+    function showVerifyReceiptView(invoiceId) {
+      document.getElementById('view-storefront').classList.add('hidden');
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('view-verify-receipt').classList.remove('hidden');
+      renderVerificationResult(invoiceId);
+    }
+
+    function exitVerifyMode() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+      document.getElementById('view-verify-receipt').classList.add('hidden');
+      switchView('storefront');
+    }
+
+    function renderVerificationResult(invoiceId) {
+      const cleanId = String(invoiceId || '').trim().toUpperCase();
+      const order = appState.orders.find(o => String(o.id || '').trim().toUpperCase() === cleanId);
+      const c = appState.company;
+
+      const validRedaksi = (c.receiptValidText || SAFE_CONFIG.defaultCompany.receiptValidText).trim();
+      const invalidRedaksi = (c.receiptInvalidText || SAFE_CONFIG.defaultCompany.receiptInvalidText).trim();
+
+      const badgeIcon = document.getElementById('verifyBadgeIcon');
+      const statusPill = document.getElementById('verifyStatusPill');
+      const titleHeading = document.getElementById('verifyTitleHeading');
+      const customStatement = document.getElementById('verifyCustomStatement');
+      const detailBox = document.getElementById('verifyDetailBox');
+
+      if (order) {
+        badgeIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-600';
+        badgeIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        statusPill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-600 text-white';
+        statusPill.textContent = 'KUITANSI VALID';
+        titleHeading.textContent = `${c.name} — ${order.id}`;
+        customStatement.className = 'text-sm font-bold leading-relaxed px-2 text-emerald-700';
+        customStatement.textContent = validRedaksi;
+
+        detailBox.classList.remove('hidden');
+        detailBox.innerHTML = `
+          <div class="flex justify-between border-b pb-1.5" style="border-color: var(--border);"><span class="opacity-75">No. Kuitansi:</span><strong>${order.id}</strong></div>
+          <div class="flex justify-between border-b pb-1.5" style="border-color: var(--border);"><span class="opacity-75">Tanggal Transaksi:</span><strong>${new Date(order.date).toLocaleString('id-ID')}</strong></div>
+          <div class="flex justify-between border-b pb-1.5" style="border-color: var(--border);"><span class="opacity-75">Nama Pelanggan:</span><strong>${order.customerName}</strong></div>
+          <div class="flex justify-between border-b pb-1.5" style="border-color: var(--border);"><span class="opacity-75">Metode Pembayaran:</span><strong>${order.paymentMethod}</strong></div>
+          <div class="flex justify-between border-b pb-1.5" style="border-color: var(--border);"><span class="opacity-75">Status Pembayaran:</span><strong class="${order.paymentStatus.includes('LUNAS') ? 'text-emerald-600' : 'text-amber-600'}">${order.paymentStatus}</strong></div>
+          <div class="flex justify-between text-base pt-1"><span class="font-bold">Total Nominal:</span><strong class="text-emerald-700">${formatRupiah(order.grandTotal)}</strong></div>
+          <div class="pt-2 border-t text-xs" style="border-color: var(--border);">
+            <p class="font-bold mb-1">Rincian Item:</p>
+            ${order.items.map(i => `<p>• ${i.name} (${i.qty} ${i.unit}) — ${formatRupiah(i.price * i.qty)}</p>`).join('')}
+          </div>
+        `;
+      } else {
+        badgeIcon.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl bg-rose-500/20 text-rose-600';
+        badgeIcon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+        statusPill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-600 text-white';
+        statusPill.textContent = 'KUITANSI TIDAK VALID';
+        titleHeading.textContent = `Nomor Dokumen: ${cleanId || '-'}`;
+        customStatement.className = 'text-sm font-bold leading-relaxed px-2 text-rose-600';
+        customStatement.textContent = invalidRedaksi;
+        detailBox.classList.add('hidden');
+      }
+    }
+
     async function persistState(pushToCloud = true) {
+      appState.lastUpdatedAt = new Date().toISOString();
       await localforage.setItem('appState', appState);
       if (pushToCloud) {
-        syncWithCloud(true);
+        await syncWithCloud(true);
       }
+    }
+
+    function manualForceSync() {
+      syncWithCloud(false);
     }
 
     function getCleanFolderId() {
       return String(SAFE_CONFIG.database.driveFolderId || '').split('?')[0].trim();
     }
 
+    function setSyncIndicator(state, label) {
+      const textEl = document.getElementById('syncStatusText');
+      const iconEl = document.getElementById('syncStatusIcon');
+      if (textEl) textEl.textContent = label;
+      if (!iconEl) return;
+      if (state === 'ok') {
+        iconEl.className = 'fa-solid fa-cloud-check text-emerald-600';
+      } else if (state === 'busy') {
+        iconEl.className = 'fa-solid fa-rotate fa-spin text-blue-600';
+      } else {
+        iconEl.className = 'fa-solid fa-cloud-slash text-rose-600';
+      }
+    }
+
     async function syncWithCloud(isPush = false) {
       const url = SAFE_CONFIG.database.gasWebAppUrl;
       const folderId = getCleanFolderId();
-      const statusText = document.getElementById('syncStatusText');
       if (!url) {
-        statusText.textContent = 'Penyimpanan Lokal';
-        return;
+        setSyncIndicator('err', 'Penyimpanan Lokal');
+        return false;
       }
+
+      isSyncBusy = true;
       try {
-        statusText.textContent = isPush ? 'Menyimpan...' : 'Memuat Cloud...';
+        setSyncIndicator('busy', isPush ? 'Menyimpan ke Cloud...' : 'Sinkronisasi...');
         if (isPush) {
           const res = await fetch(url, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
             body: JSON.stringify({
               action: 'save_db',
               folderId: folderId,
               data: appState
             })
           });
-          const json = await res.json();
-          if (json.status === 'success') statusText.textContent = 'Tersinkron Cloud ✓';
+          const text = await res.text();
+          const json = JSON.parse(text);
+          if (json.status === 'success') {
+            setSyncIndicator('ok', 'Tersinkron Cloud ✓');
+            isSyncBusy = false;
+            return true;
+          } else {
+            throw new Error(json.message || 'Gagal simpan');
+          }
         } else {
-          const res = await fetch(`${url}?action=load_db&folderId=${encodeURIComponent(folderId)}`);
-          const json = await res.json();
+          const cacheBuster = Date.now();
+          const res = await fetch(`${url}?action=load_db&folderId=${encodeURIComponent(folderId)}&_t=${cacheBuster}`, {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          const text = await res.text();
+          const json = JSON.parse(text);
           if (json.status === 'success' && json.data) {
-            appState = json.data;
+            appState = {
+              ...getDefaultSeedData(),
+              ...json.data,
+              company: { ...SAFE_CONFIG.defaultCompany, ...(json.data.company || {}) },
+              accounting: { ...appState.accounting, ...(json.data.accounting || {}) }
+            };
             await localforage.setItem('appState', appState);
-            applyTheme(appState.company.activeTheme);
+            applyTheme(appState.company.activeTheme || 'theme-royal-teak');
             renderCompanyBranding();
             renderCatalog();
-            if (currentUser) renderDashboardData();
-            statusText.textContent = 'Tersinkron Cloud ✓';
+            if (currentUser) {
+              // Hanya refresh UI dashboard jika admin tidak sedang mengetik di tab pengaturan
+              const activeTab = document.querySelector('.role-tab-panel:not(.hidden)');
+              if (!activeTab || activeTab.id !== 'tab-admin-settings') {
+                renderDashboardData();
+              }
+            }
+            setSyncIndicator('ok', 'Tersinkron Cloud ✓');
+            isSyncBusy = false;
+            return true;
           } else if (json.status === 'success' && !json.data) {
-            await syncWithCloud(true);
+            // Database di folder Drive masih kosong, unggah data awal
+            isSyncBusy = false;
+            return await syncWithCloud(true);
+          } else {
+            throw new Error(json.message || 'Gagal baca cloud');
           }
         }
       } catch (e) {
-        statusText.textContent = 'Mode Offline';
+        setSyncIndicator('err', 'Gagal Sinkron (Klik Ulang)');
+        isSyncBusy = false;
+        return false;
       }
     }
 
@@ -1261,17 +1461,30 @@
     }
 
     // ============================================================================
-    // KUITANSI DIGITAL & WHATSAPP
+    // KUITANSI DIGITAL DENGAN BARCODE / QR VERIFIKASI KEASLIAN
     // ============================================================================
+    async function loadQrCodeImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
     async function openReceiptPreviewAndSendWa(order, autoSendWa = false) {
       activeReceiptOrder = order;
       const canvas = document.getElementById('receiptRenderCanvas');
       const ctx = canvas.getContext('2d');
       const c = appState.company;
+      const verifyUrl = buildReceiptVerificationUrl(order.id);
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(verifyUrl)}`;
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      // Header Usaha
       ctx.fillStyle = '#3b1f0e';
       ctx.fillRect(0, 0, canvas.width, 115);
 
@@ -1283,6 +1496,7 @@
       ctx.fillText(c.address.slice(0, 68), 28, 66);
       ctx.fillText(`WA: ${c.whatsapp} | ${c.licenseNumber}`, 28, 86);
 
+      // Judul & Info Kuitansi
       ctx.fillStyle = '#1f140d';
       ctx.font = 'bold 18px Tahoma, Arial';
       ctx.fillText('KUITANSI PEMBAYARAN RESMI', 28, 150);
@@ -1330,41 +1544,64 @@
       ctx.fillText('TOTAL PEMBAYARAN:', 28, y);
       ctx.fillText(formatRupiah(order.grandTotal), 450, y);
 
+      // Stempel Status
       ctx.save();
-      ctx.translate(150, 610);
-      ctx.rotate(-0.12);
+      ctx.translate(120, 585);
+      ctx.rotate(-0.10);
       ctx.strokeStyle = order.paymentStatus.includes('LUNAS') ? '#059669' : '#d97706';
       ctx.lineWidth = 3;
-      ctx.strokeRect(-95, -22, 190, 44);
+      ctx.strokeRect(-85, -20, 170, 40);
       ctx.fillStyle = order.paymentStatus.includes('LUNAS') ? '#059669' : '#d97706';
       ctx.font = 'bold 13px Tahoma, Arial';
       ctx.textAlign = 'center';
       ctx.fillText(order.paymentStatus.includes('LUNAS') ? 'LUNAS' : 'PROSES ANTAR', 0, 5);
       ctx.restore();
 
+      // QR Code Verifikasi Kuitansi (Tengah Bawah)
+      const qrImg = await loadQrCodeImage(qrApiUrl);
+      if (qrImg) {
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.strokeRect(236, 525, 118, 118);
+        ctx.drawImage(qrImg, 240, 529, 110, 110);
+        ctx.fillStyle = '#374151';
+        ctx.font = 'bold 10px Tahoma, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Scan Verifikasi Kuitansi', 295, 657);
+        ctx.textAlign = 'left';
+      }
+
+      // Tanda Tangan Akunting (Kanan Bawah)
       ctx.fillStyle = '#1f2937';
       ctx.font = '12px Tahoma, Arial';
-      ctx.fillText('Bagian Akunting,', 370, 555);
+      ctx.fillText('Bagian Akunting,', 390, 540);
       ctx.font = 'bold 12px Tahoma, Arial';
-      ctx.fillText(c.name, 370, 680);
+      ctx.fillText(c.name.slice(0, 26), 390, 660);
 
       if (appState.accounting.signatureDataUrl) {
         const sigImg = new Image();
         sigImg.src = appState.accounting.signatureDataUrl;
         await new Promise(resolve => {
-          sigImg.onload = () => { ctx.drawImage(sigImg, 375, 565, 160, 85); resolve(); };
+          sigImg.onload = () => { ctx.drawImage(sigImg, 390, 550, 160, 85); resolve(); };
           sigImg.onerror = resolve;
         });
       }
 
+      // Footer Redaksi Verifikasi pada Kuitansi
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.beginPath(); ctx.moveTo(28, 700); ctx.lineTo(572, 700); ctx.stroke();
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '10px Tahoma, Arial';
+      ctx.fillText(`Verifikasi Online: ${verifyUrl}`, 28, 720);
+      ctx.fillText(`Kode Dokumen: ${order.id} | Dicetak oleh Sistem Manajemen Usaha`, 28, 738);
+
       document.getElementById('receiptModal').classList.remove('hidden');
 
       if (autoSendWa) {
-        await sendReceiptToWhatsapp(order, canvas.toDataURL('image/png'));
+        await sendReceiptToWhatsapp(order, canvas.toDataURL('image/png'), verifyUrl);
       }
     }
 
-    async function sendReceiptToWhatsapp(order, pngDataUrl) {
+    async function sendReceiptToWhatsapp(order, pngDataUrl, verifyUrl) {
       const waCfg = SAFE_CONFIG.whatsappApi;
       const c = appState.company;
       const msgText = waCfg.receiptMessageTemplate
@@ -1374,7 +1611,8 @@
         .replace(/{{tanggal}}/g, new Date(order.date).toLocaleDateString('id-ID'))
         .replace(/{{total}}/g, formatRupiah(order.grandTotal))
         .replace(/{{status_bayar}}/g, order.paymentStatus)
-        .replace(/{{metode}}/g, order.paymentMethod);
+        .replace(/{{metode}}/g, order.paymentMethod)
+        .replace(/{{link_verifikasi}}/g, verifyUrl || buildReceiptVerificationUrl(order.id));
 
       let publicImageUrl = '';
       const gasUrl = SAFE_CONFIG.database.gasWebAppUrl;
@@ -1383,6 +1621,8 @@
         try {
           const upRes = await fetch(gasUrl, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
             body: JSON.stringify({
               action: 'upload_image',
               folderId: folderId,
@@ -1391,7 +1631,8 @@
               base64: pngDataUrl
             })
           });
-          const upJson = await upRes.json();
+          const upText = await upRes.text();
+          const upJson = JSON.parse(upText);
           if (upJson.status === 'success') publicImageUrl = upJson.url;
         } catch (e) {}
       }
@@ -1419,7 +1660,7 @@
     function triggerManualWaReceipt() {
       if (!activeReceiptOrder) return;
       const canvas = document.getElementById('receiptRenderCanvas');
-      sendReceiptToWhatsapp(activeReceiptOrder, canvas.toDataURL('image/png'));
+      sendReceiptToWhatsapp(activeReceiptOrder, canvas.toDataURL('image/png'), buildReceiptVerificationUrl(activeReceiptOrder.id));
     }
 
     function downloadReceiptImage() {
@@ -1483,6 +1724,7 @@
     }
 
     function switchView(viewName) {
+      document.getElementById('view-verify-receipt').classList.add('hidden');
       document.getElementById('view-storefront').classList.add('hidden');
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
@@ -1653,7 +1895,7 @@
       await persistState(true);
       renderCatalog();
       renderDashboardData();
-      alert('Data produk berhasil disimpan.');
+      alert('Data produk berhasil disimpan & disinkronkan.');
     }
 
     function renderInventoryTable() {
@@ -2015,7 +2257,7 @@
     }
 
     // ============================================================================
-    // PENGATURAN ADMIN, BACKUP, RESTORE & RESET TOTAL DENGAN PASSWORD ADMIN
+    // PENGATURAN ADMIN, REDAKSI QR KUITANSI, BACKUP, RESTORE & RESET TOTAL
     // ============================================================================
     function renderAdminSettingsForm() {
       const c = appState.company;
@@ -2029,6 +2271,8 @@
       document.getElementById('admBankName').value = c.bankName;
       document.getElementById('admBankAcc').value = c.bankAccount;
       document.getElementById('admBankHolder').value = c.bankHolder;
+      document.getElementById('admReceiptValidText').value = c.receiptValidText || SAFE_CONFIG.defaultCompany.receiptValidText;
+      document.getElementById('admReceiptInvalidText').value = c.receiptInvalidText || SAFE_CONFIG.defaultCompany.receiptInvalidText;
 
       const grid = document.getElementById('themeSelectorGrid');
       grid.innerHTML = THEMES.map(t => {
@@ -2056,7 +2300,7 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         appState.company[fieldKey] = ev.target.result;
-        alert('Gambar dimuat. Klik "Simpan Pengaturan Perusahaan" untuk menerapkan.');
+        alert('Gambar dimuat. Klik "Simpan Pengaturan & Sinkron Cloud" untuk menerapkan.');
       };
       reader.readAsDataURL(file);
     }
@@ -2073,17 +2317,25 @@
       c.bankName = document.getElementById('admBankName').value.trim();
       c.bankAccount = document.getElementById('admBankAcc').value.trim();
       c.bankHolder = document.getElementById('admBankHolder').value.trim();
+      c.receiptValidText = document.getElementById('admReceiptValidText').value.trim() || SAFE_CONFIG.defaultCompany.receiptValidText;
+      c.receiptInvalidText = document.getElementById('admReceiptInvalidText').value.trim() || SAFE_CONFIG.defaultCompany.receiptInvalidText;
 
-      await persistState(true);
+      appState.lastUpdatedAt = new Date().toISOString();
+      await localforage.setItem('appState', appState);
       renderCompanyBranding();
-      alert('Pengaturan perusahaan berhasil disimpan.');
+
+      const synced = await syncWithCloud(true);
+      if (synced) {
+        alert('Pengaturan perusahaan & redaksi kuitansi berhasil disimpan dan tersinkronisasi ke Google Drive.');
+      } else {
+        alert('Pengaturan tersimpan di perangkat ini, namun sinkronisasi ke Google Drive belum berhasil. Periksa koneksi internet atau izin deployment Google Apps Script (Anyone).');
+      }
     }
 
-    // BACKUP DATA (UNDUH JSON)
     function downloadDatabaseBackup() {
       const backupPayload = {
         exportedAt: new Date().toISOString(),
-        appVersion: "1.0.3",
+        appVersion: "1.0.5",
         data: appState
       };
       const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
@@ -2095,7 +2347,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // RESTORE DATA DARI FILE BACKUP JSON
     function restoreDatabaseBackup(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2122,7 +2373,6 @@
       reader.readAsText(file);
     }
 
-    // RESET TOTAL DATABASE DENGAN VERIFIKASI PASSWORD ADMIN
     async function resetTotalDatabaseWithAdminPassword() {
       const adminAccount = appState.users.find(u => u.role === 'admin');
       if (!adminAccount) return alert('Akun Admin tidak ditemukan.');

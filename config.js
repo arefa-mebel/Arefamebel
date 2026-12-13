@@ -20,13 +20,15 @@ const APP_CONFIG = {
     storeLat: -8.6186,
     storeLng: 116.2694,
     logoUrl: "",
-    activeTheme: "theme-royal-teak"
+    activeTheme: "theme-royal-teak",
+    receiptValidText: "DOKUMEN SAH & TERVERIFIKASI RESMI OLEH SISTEM AKUNTING",
+    receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM"
   },
 
   database: {
     gasWebAppUrl: "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
     driveFolderId: "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J",
-    autoSyncIntervalSec: 60
+    autoSyncIntervalSec: 15
   },
 
   ai: {
@@ -47,7 +49,7 @@ const APP_CONFIG = {
       "• Total Tagihan: *{{total}}*\n" +
       "• Status Pembayaran: *{{status_bayar}}*\n" +
       "• Metode: {{metode}}\n\n" +
-      "Terlampir Kuitansi Digital Resmi yang telah disahkan oleh Bagian Akunting.\n" +
+      "Cek keaslian kuitansi secara online melalui tautan verifikasi:\n{{link_verifikasi}}\n\n" +
       "Hormat kami,\n*{{nama_usaha}}*"
   },
 

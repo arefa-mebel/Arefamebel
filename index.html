@@ -749,28 +749,47 @@
   </footer>
 
   <script>
-    const SAFE_CONFIG = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : {
+    const RAW_CFG = (typeof APP_CONFIG !== 'undefined') ? APP_CONFIG : ((typeof CONFIG !== 'undefined') ? CONFIG : {});
+    const SAFE_CONFIG = {
       defaultCompany: {
-        name: "UD. GALAM JAYA & MEBEL KAYU",
+        name: "AREFA MEBEL",
         tagline: "Penjualan Kayu Galam, Pintu, Jendela, Lemari & Brugak / Gazebo",
         address: "Jl. Raya Utama No. 88, Kec. Pringgarata, Lombok Tengah, NTB",
         licenseNumber: "NIB: 1804220016539",
         whatsapp: "6287780082550",
         bankName: "Bank BRI",
         bankAccount: "1234-01-009876-53-2",
-        bankHolder: "UD. GALAM JAYA",
+        bankHolder: "AREFA MEBEL",
         qrisImageUrl: "",
         storeLat: -8.6186,
         storeLng: 116.2694,
         logoUrl: "",
         activeTheme: "theme-royal-teak",
         receiptValidText: "DOKUMEN SAH & TERVERIFIKASI RESMI OLEH SISTEM AKUNTING",
-        receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM"
+        receiptInvalidText: "DOKUMEN TIDAK TERDAFTAR / TIDAK VALID PADA SISTEM",
+        ...(RAW_CFG.defaultCompany || {})
       },
-      database: { gasWebAppUrl: "", driveFolderId: "", autoSyncIntervalSec: 15 },
-      ai: { geminiApiKey: "", model: "gemini-2.5-flash" },
-      whatsappApi: { provider: "wa_me_fallback", endpoint: "", token: "", receiptMessageTemplate: "Kuitansi {{no_invoice}} - {{total}}" },
-      maps: { defaultRatePerKm: 5000, defaultMinFee: 15000, freeShippingKm: 2 }
+      database: {
+        gasWebAppUrl: (RAW_CFG.database && RAW_CFG.database.gasWebAppUrl) || RAW_CFG.gasWebAppUrl || window.GAS_WEB_APP_URL || "https://script.google.com/macros/s/AKfycbwYdhWFiCYwy-vX8xFvJdk4gwaH-ARk0o2W8W1HVn3j36SsBph3H1cbJzUNeDs33HttFA/exec",
+        driveFolderId: (RAW_CFG.database && RAW_CFG.database.driveFolderId) || RAW_CFG.driveFolderId || window.DRIVE_FOLDER_ID || "1MwMqrLopwtvusWZb6CAfxyCMj38ayH-J",
+        autoSyncIntervalSec: (RAW_CFG.database && RAW_CFG.database.autoSyncIntervalSec) || 20
+      },
+      ai: {
+        geminiApiKey: (RAW_CFG.ai && RAW_CFG.ai.geminiApiKey) || "",
+        model: (RAW_CFG.ai && RAW_CFG.ai.model) || "gemini-2.5-flash"
+      },
+      whatsappApi: {
+        provider: "wa_me_fallback",
+        endpoint: "",
+        token: "",
+        receiptMessageTemplate: "Halo *{{nama_pelanggan}}*, berikut kuitansi resmi dari *{{nama_usaha}}*:\nNo. Invoice: *{{no_invoice}}*\nTotal: *{{total}}* ({{status_bayar}})\nCek keaslian: {{link_verifikasi}}",
+        ...(RAW_CFG.whatsappApi || {})
+      },
+      maps: {
+        defaultRatePerKm: (RAW_CFG.maps && RAW_CFG.maps.defaultRatePerKm) || 5000,
+        defaultMinFee: (RAW_CFG.maps && RAW_CFG.maps.defaultMinFee) || 15000,
+        freeShippingKm: (RAW_CFG.maps && RAW_CFG.maps.freeShippingKm) || 2
+      }
     };
 
     localforage.config({ name: 'GalamWoodERP_DB', storeName: 'erp_store' });
@@ -893,13 +912,12 @@
         showVerifyReceiptView(verifyId);
       }
 
-      // Sinkronisasi langsung dengan cloud saat halaman dimuat
-      await syncWithCloud(false);
-
-      // Re-evaluasi verifikasi kuitansi setelah data terbaru ditarik dari cloud
-      if (verifyId) {
-        renderVerificationResult(verifyId);
-      }
+      // Sinkronisasi langsung dengan cloud di latar belakang tanpa mengunci tombol
+      syncWithCloud(false).then(() => {
+        if (verifyId) {
+          renderVerificationResult(verifyId);
+        }
+      });
 
       // Auto-sync berkala setiap 15 detik untuk menarik perubahan antar device
       const intervalSec = Number(SAFE_CONFIG.database.autoSyncIntervalSec || 15);
@@ -1008,6 +1026,19 @@
       }
     }
 
+    async function fetchWithTimeout(resource, options = {}, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(resource, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return response;
+      } catch (err) {
+        clearTimeout(id);
+        throw err;
+      }
+    }
+
     async function syncWithCloud(isPush = false) {
       const url = SAFE_CONFIG.database.gasWebAppUrl;
       const folderId = getCleanFolderId();
@@ -1020,7 +1051,7 @@
       try {
         setSyncIndicator('busy', isPush ? 'Menyimpan ke Cloud...' : 'Sinkronisasi...');
         if (isPush) {
-          const res = await fetch(url, {
+          const res = await fetchWithTimeout(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             redirect: 'follow',
@@ -1029,23 +1060,22 @@
               folderId: folderId,
               data: appState
             })
-          });
+          }, 18000);
           const text = await res.text();
           const json = JSON.parse(text);
           if (json.status === 'success') {
             setSyncIndicator('ok', 'Tersinkron Cloud ✓');
-            isSyncBusy = false;
             return true;
           } else {
             throw new Error(json.message || 'Gagal simpan');
           }
         } else {
           const cacheBuster = Date.now();
-          const res = await fetch(`${url}?action=load_db&folderId=${encodeURIComponent(folderId)}&_t=${cacheBuster}`, {
+          const res = await fetchWithTimeout(`${url}?action=load_db&folderId=${encodeURIComponent(folderId)}&_t=${cacheBuster}`, {
             method: 'GET',
             redirect: 'follow',
             cache: 'no-store'
-          });
+          }, 15000);
           const text = await res.text();
           const json = JSON.parse(text);
           if (json.status === 'success' && json.data) {
@@ -1060,17 +1090,14 @@
             renderCompanyBranding();
             renderCatalog();
             if (currentUser) {
-              // Hanya refresh UI dashboard jika admin tidak sedang mengetik di tab pengaturan
               const activeTab = document.querySelector('.role-tab-panel:not(.hidden)');
               if (!activeTab || activeTab.id !== 'tab-admin-settings') {
                 renderDashboardData();
               }
             }
             setSyncIndicator('ok', 'Tersinkron Cloud ✓');
-            isSyncBusy = false;
             return true;
           } else if (json.status === 'success' && !json.data) {
-            // Database di folder Drive masih kosong, unggah data awal
             isSyncBusy = false;
             return await syncWithCloud(true);
           } else {
@@ -1078,9 +1105,11 @@
           }
         }
       } catch (e) {
+        console.warn('Sync warning:', e);
         setSyncIndicator('err', 'Gagal Sinkron (Klik Ulang)');
-        isSyncBusy = false;
         return false;
+      } finally {
+        isSyncBusy = false;
       }
     }
 
@@ -1857,12 +1886,37 @@
     // ============================================================================
     // INVENTARIS & STOK
     // ============================================================================
-    function handleProductImageUpload(e) {
+    function compressImageFile(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProductImageUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => { document.getElementById('prodImage').value = ev.target.result; };
-      reader.readAsDataURL(file);
+      const compressed = await compressImageFile(file, 720, 0.72);
+      document.getElementById('prodImage').value = compressed;
     }
 
     async function saveProductForm(e) {
@@ -2294,15 +2348,12 @@
       await persistState(true);
     }
 
-    function handleAdminImageUpload(e, fieldKey) {
+    async function handleAdminImageUpload(e, fieldKey) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        appState.company[fieldKey] = ev.target.result;
-        alert('Gambar dimuat. Klik "Simpan Pengaturan & Sinkron Cloud" untuk menerapkan.');
-      };
-      reader.readAsDataURL(file);
+      const compressed = await compressImageFile(file, 500, 0.75);
+      appState.company[fieldKey] = compressed;
+      alert('Gambar dimuat & dikompresi otomatis. Klik "Simpan Pengaturan & Sinkron Cloud" untuk menerapkan.');
     }
 
     async function saveAdminCompanySettings() {
